@@ -2,3 +2,4 @@ target/
 node_modules/
 .env
 *.secret.json
+.secrets.testnet.json
