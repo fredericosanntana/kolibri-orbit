@@ -77,7 +77,10 @@ export function credAddress(entry) {
 
 export async function send(tx) {
   const res = await server.sendTransaction(tx);
-  if (res.status === "ERROR") throw new Error(`send failed: ${JSON.stringify(res.errorResult?.result?.().switch?.().name ?? res)}`);
+  if (res.status === "ERROR") {
+    const r = res.errorResult?.result;
+    throw new Error(`send failed: ${r?.type ?? r?.switch?.()?.name ?? JSON.stringify(r ?? res).slice(0, 300)}`);
+  }
   for (let i = 0; i < 60; i++) {
     const g = await server.getTransaction(res.hash);
     if (g.status === "SUCCESS") return { hash: res.hash, value: g.returnValue ? scValToNative(g.returnValue) : undefined };

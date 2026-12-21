@@ -213,7 +213,12 @@ fn record(env: &Env, to: &Address, category: Symbol, amount: i128, exception: bo
     env.storage().persistent().set(&Key::Spent(m), &(spent + amount));
     let ps: i128 = env.storage().persistent().get(&Key::PayeeSpent(to.clone(), m)).unwrap_or(0);
     env.storage().persistent().set(&Key::PayeeSpent(to.clone(), m), &(ps + amount));
-    CarePaid { payee: to.clone(), category, amount, month: m, exception }.publish(env);
+    // Routine agent payments are already public as the token's own transfer
+    // event, and x402 facilitators accept only that one event in the payment
+    // simulation. Exceptions get an extra event so anyone can audit them.
+    if exception {
+        CarePaid { payee: to.clone(), category, amount, month: m, exception }.publish(env);
+    }
 }
 
 fn check_agent_payment(env: &Env, consent: &Consent, to: &Address, amount: i128) -> Result<Symbol, Error> {
