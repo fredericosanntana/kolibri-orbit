@@ -5,7 +5,8 @@
   "scripts": {
     "deploy": "node scripts/deploy.mjs",
     "pharmacy": "node services/pharmacy.mjs",
-    "demo": "node scripts/demo.mjs"
+    "demo": "node scripts/demo.mjs",
+    "panel": "node services/panel.mjs"
   },
   "dependencies": {
     "@stellar/stellar-sdk": "^17.5.0",

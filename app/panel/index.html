@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Care Fund · transparency panel</title>
+<style>
+  :root { --ink:#14231d; --muted:#5d6f67; --line:#dfe7e2; --bg:#f6f8f6; --card:#fff; --brand:#1f7a5a; --soft:#e7f3ed; --warn:#9a5b00; --warnbg:#fff4e0; --no:#a3322b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
+  header { padding:28px 24px 8px; max-width:1100px; margin:auto; }
+  h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
+  header p { margin:6px 0 0; color:var(--muted); max-width:760px; }
+  main { max-width:1100px; margin:auto; padding:16px 24px 48px; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
+  section.wide { grid-column:1/-1; }
+  h2 { margin:0 0 4px; font-size:17px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
+  .kpis { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px; }
+  .kpi b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
+  .kpi span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  .bar { display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--line); margin:6px 0 10px; }
+  .bar i { display:block; height:100%; }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  td, th { text-align:left; padding:7px 10px 7px 0; border-bottom:1px solid var(--line); }
+  th { color:var(--muted); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; background:var(--soft); color:var(--brand); }
+  .pill.off { background:#f1e3e2; color:var(--no); }
+  .pill.wait { background:var(--warnbg); color:var(--warn); }
+  ol.feed { list-style:none; margin:0; padding:0; }
+  ol.feed li { display:grid; grid-template-columns:70px 92px 1fr auto; gap:10px; padding:8px 0; border-bottom:1px solid var(--line); align-items:center; font-size:14px; }
+  ol.feed time { color:var(--muted); font-variant-numeric:tabular-nums; font-size:13px; }
+  .tag { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
+  a { color:var(--brand); }
+  code { font-size:12px; background:var(--bg); padding:1px 5px; border-radius:5px; word-break:break-all; }
+  .note { font-size:13px; color:var(--muted); margin-top:10px; }
+  #err { color:var(--no); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Care Fund</h1>
+  <p>A donation divider that never holds money, split by a community vote, and a care wallet that lets an AI agent pay for care only inside the patient's consent and the institution's rules. Everything below is read live from Stellar testnet. No patient data is stored on chain.</p>
+  <p id="err"></p>
+</header>
+<main>
+  <section>
+    <h2>Fund</h2>
+    <p class="sub">Donations go straight from the donor to the institutions in one transaction.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="donations">–</b><span>donations</span></div>
+      <div class="kpi"><b id="divbal">–</b><span>held by the divider</span></div>
+    </div>
+    <div id="tableBox"></div>
+  </section>
+
+  <section>
+    <h2>Institutions</h2>
+    <p class="sub">Balances on chain (test USD). Each institution anchors a monthly aggregated report.</p>
+    <table><thead><tr><th>Institution</th><th class="n">Balance</th></tr></thead><tbody id="insts"></tbody></table>
+  </section>
+
+  <section>
+    <h2>Care wallet #1</h2>
+    <p class="sub">A smart account funded by an institution. The patient's agent can spend only within these rules.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="wbal">–</b><span>balance</span></div>
+      <div class="kpi"><b id="wspent">–</b><span>spent this month</span></div>
+    </div>
+    <p>Agent consent: <span id="consent">–</span></p>
+    <table><thead><tr><th>Approved payee</th><th>Category</th><th class="n">Monthly cap</th><th>Prescription</th></tr></thead><tbody id="payees"></tbody></table>
+    <p class="note">Anything outside the list needs 2 of 3 approvers, and is published as an exception.</p>
+  </section>
+
+  <section class="wide">
+    <h2>On-chain activity</h2>
+    <p class="sub">Every line links to its transaction on Stellar Expert.</p>
+    <ol class="feed" id="feed"></ol>
+  </section>
+
+  <section class="wide">
+    <h2>Contracts</h2>
+    <table><tbody id="contracts"></tbody></table>
+  </section>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const money = (n) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const colors = ["#1f7a5a", "#6fb59a", "#c7e3d5", "#9a5b00"];
+  const el = (tag, props = {}, ...kids) => {
+    const n = Object.assign(document.createElement(tag), props);
+    kids.forEach((k) => n.append(k));
+    return n;
+  };
+  const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener", textContent: text });
+
+  function shares(title, t, extra) {
+    const box = el("div");
+    box.append(el("p", { innerHTML: "" }, el("b", { textContent: title }), extra ?? ""));
+    const bar = el("div", { className: "bar" });
+    t.shares.forEach((s, i) => bar.append(el("i", { style: `width:${s.percent}%;background:${colors[i % colors.length]}`, title: `${s.institution} ${s.percent}%` })));
+    box.append(bar);
+    const tb = el("tbody");
+    t.shares.forEach((s) => tb.append(el("tr", {}, el("td", { textContent: s.institution }), el("td", { className: "n", textContent: `${s.percent}%` }))));
+    box.append(el("table", {}, tb));
+    return box;
+  }
+
+  async function refresh() {
+    try {
+      const d = await (await fetch("/api/state")).json();
+      if (d.error) throw new Error(d.error);
+      $("err").textContent = "";
+      $("donations").textContent = d.fund.donations;
+      $("divbal").textContent = money(d.fund.divisorBalance);
+      const tb = $("tableBox"); tb.replaceChildren();
+      if (d.fund.table) {
+        tb.append(shares(`Vote table v${d.fund.table.version} in force`, d.fund.table));
+        tb.append(el("p", { className: "note" }, "Tally hash ", el("code", { textContent: d.fund.table.voteHash })));
+      } else {
+        tb.append(el("p", {}, el("span", { className: "pill", textContent: "no vote yet" }), " donations are split equally"));
+      }
+      if (d.fund.pending) {
+        const when = new Date(d.fund.pending.effectiveAt * 1000).toLocaleString();
+        tb.append(shares(`Table v${d.fund.pending.version} waiting `, d.fund.pending, el("span", { className: "pill wait", textContent: `in force from ${when}` })));
+      }
+      $("insts").replaceChildren(...d.fund.institutions.map((i) => el("tr", {}, el("td", { textContent: i.name }), el("td", { className: "n", textContent: money(i.balance) }))));
+      $("wbal").textContent = money(d.care.balance);
+      $("wspent").textContent = money(d.care.spentThisMonth);
+      const c = d.care.consent;
+      $("consent").replaceChildren(c.active
+        ? el("span", { className: "pill", textContent: `active · up to ${money(c.monthlyCap)}/month · until ${new Date(c.expiresAt * 1000).toLocaleDateString()}` })
+        : el("span", { className: "pill off", textContent: "revoked" }));
+      $("payees").replaceChildren(...d.care.payees.map((p) => el("tr", {},
+        el("td", { textContent: p.name }), el("td", { textContent: p.category }),
+        el("td", { className: "n", textContent: money(p.monthlyCap) }), el("td", { textContent: p.needsPrescription ? "required" : "no" }))));
+      $("feed").replaceChildren(...d.feed.map((f) => el("li", {},
+        el("time", { textContent: new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }),
+        el("span", { className: "tag", textContent: f.kind }),
+        el("span", { textContent: f.text }),
+        link(f.link, "tx"))));
+      $("contracts").replaceChildren(...Object.entries(d.contracts).map(([k, v]) => el("tr", {},
+        el("td", { textContent: k }), el("td", {}, link(v.link, v.id)))));
+    } catch (e) {
+      $("err").textContent = `Could not read the chain: ${e.message}`;
+    }
+  }
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+</body>
+</html>

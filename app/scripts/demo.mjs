@@ -136,7 +136,7 @@ step("12. Exception: an urgent exam at a lab outside the list, signed by 2 appro
   };
   // The lab needs a trustline for the classic test dollar; a contract
   // address would not. Use the institution's own address as the lab here.
-  r = await submit(kp.institutionA, invoke(dep.token, "transfer", [addr(dep.careWallet), addr(A.institutionB), i128(usd(20))]), { authSigners: [signer] });
+  r = await submit(kp.institutionA, invoke(dep.token, "transfer", [addr(dep.careWallet), addr(A.lab), i128(usd(20))]), { authSigners: [signer] });
   ok("exception paid with 2 of 3 approver signatures", r.hash);
   keep("exception", r.hash);
 }

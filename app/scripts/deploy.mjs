@@ -11,7 +11,7 @@ const WASM = (n) => fileURLToPath(new URL(`../../target/wasm32v1-none/release/${
 const log = (...a) => console.log("•", ...a);
 
 const names = ["issuer", "council1", "council2", "council3", "institutionA", "institutionB", "donor",
-  "patient", "doctor", "pharmacy", "clinic", "facilitator", "agent", "approver1", "approver2", "approver3"];
+  "patient", "doctor", "pharmacy", "clinic", "facilitator", "agent", "approver1", "approver2", "approver3", "lab"];
 const kp = Object.fromEntries(names.map((n) => [n, Keypair.random()]));
 
 log("funding test accounts with friendbot");
@@ -23,7 +23,7 @@ await Promise.all(names.map(async (n) => {
 // A test dollar issued by our own issuer (testnet only, no value).
 const USD = new Asset("USDC", kp.issuer.publicKey());
 log("issuing test dollar and opening trustlines");
-const holders = ["institutionA", "institutionB", "donor", "pharmacy", "clinic"];
+const holders = ["institutionA", "institutionB", "donor", "pharmacy", "clinic", "lab"];
 for (const n of holders) {
   await submit(kp[n], Operation.changeTrust({ asset: USD }));
 }
