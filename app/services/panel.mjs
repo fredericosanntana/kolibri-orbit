@@ -328,8 +328,8 @@ app.post("/api/amparo/buy", act(async ({ sku, force = false }) => {
     if (pr) { try { hash = JSON.parse(Buffer.from(pr, "base64").toString()).transaction; } catch {} }
     return { ok: true, text: `Paid over x402: ${body.item}, order ${body.order}.`, link: hash && explorer(hash) };
   } catch (e) {
-    const code = Number((String(e).match(/Error\(Contract, #(\d+)\)/) || [])[1])
-      || (await check(shop.payTo, toUnits(item.price))).code;
+    const after = await check(shop.payTo, toUnits(item.price));
+    const code = after.code === -1 ? -1 : after.code || Number((String(e).match(/Error\(Contract, #(\d+)\)/) || [])[1]);
     if (code === -1) return { ok: false, refused: "chain", text: "Refused: the care wallet does not have enough money. Press \"Fund the wallet\" first." };
     return { ok: false, refused: "chain", text: `Refused by the chain (the care wallet's own check): ${ERRORS[code] ?? String(e).slice(0, 120)}.` };
   }
