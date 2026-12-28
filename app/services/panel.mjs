@@ -347,8 +347,8 @@ app.post("/api/amparo/exception", act(async () => {
 app.post("/api/amparo/consent", act(async ({ active }) => {
   if (active) {
     const in90 = Math.floor(Date.now() / 1000) + 90 * 86400;
-    const r = await submit(kp("patient"), invoke(dep.careWallet, "grant_consent", [bytes32(kp("agent").rawPublicKey()), i128(toUnits(200)), u64(in90)]));
-    return { ok: true, text: "The patient granted the agent up to 200.00 a month for 90 days.", link: explorer(r.hash) };
+    const r = await submit(kp("patient"), invoke(dep.careWallet, "grant_consent", [bytes32(kp("agent").rawPublicKey()), i128(toUnits(1000)), u64(in90)]));
+    return { ok: true, text: "The patient granted the agent up to 1000.00 a month for 90 days.", link: explorer(r.hash) };
   }
   const r = await submit(kp("patient"), invoke(dep.careWallet, "revoke_consent", []));
   return { ok: true, text: "The patient revoked the agent's consent. It stops at once.", link: explorer(r.hash) };

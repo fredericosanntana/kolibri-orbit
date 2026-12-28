@@ -79,7 +79,7 @@ function renderZelo(z) {
 }
 
 function renderCare(c) {
-  $("consentBtn").textContent = c.consent.active ? "Revoke consent" : "Grant consent (200.00 a month)";
+  $("consentBtn").textContent = c.consent.active ? "Revoke consent" : "Grant consent (1000.00 a month)";
   $("consentBtn").dataset.active = c.consent.active ? "1" : "";
   $("payees").replaceChildren(...c.payees.map((p) => el("div", { className: "row" },
     el("span", { textContent: `${p.name} · ${p.category}${p.needsPrescription ? " · needs prescription" : ""}` }),
