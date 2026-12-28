@@ -10,6 +10,8 @@ Pix ─▶ anchor ─▶ inbox ─▶ Zelo fund ──(split by the vote)──�
                       forward)
 ```
 
+![Kolibri Orbit panel](docs/panel.png)
+
 ## The problem
 
 Patient associations and care foundations in Brazil raise small donations and spend them on people in continuous care: monthly medicines, follow-up consultations, therapy. Two things break trust:
@@ -44,7 +46,7 @@ A Soroban **custom account** (`__check_auth`) that an institution funds for one 
 - `services/pharmacy.mjs`: a pharmacy or clinic protected by `@x402/express`, settled by an x402 facilitator that **sponsors the fee**.
 - `lib/agent.mjs`: the patient's agent, an x402 client whose **payer is the care wallet contract**. It asks the wallet (`would_allow`) before signing, but the contract is the real guard: the demo shows the chain refusing when the agent skips that check.
 - `services/anchor.mjs`: a **simulated** Pix on-ramp in the shape of a Stellar anchor (SEP-24 subset): it shows a Pix QR (valid BR Code format), and a "paid" button stands in for the bank.
-- `services/panel.mjs` + `panel/`: one page for both sides. Give by Pix (QR → paid → split, with links), vote with your Zelos, close the round, and watch the care wallet. No database: everything is read from contract views and events.
+- `services/panel.mjs` + `panel/`: **the whole product in the browser, no terminal needed**, in the visual language of Kolibri's public Pulso page. Zelo: give by Pix (QR → paid → split, with links), vote with your Zelos, close the round. Amparo: fund the care wallet, register a prescription, let the agent buy over x402 (each item shows whether the wallet would allow it, and "Try anyway" lets you watch the chain refuse), grant or revoke consent, pay an exception with 2 approvers, anchor the monthly report. Every button is a real testnet transaction; everything shown is read from contract views and events, with no database.
 - `scripts/demo-council.mjs` + `contracts/divisor`: an earlier variant where a 2-of-3 council publishes the split with a waiting period, kept for comparison.
 
 ## Live on testnet
@@ -71,8 +73,9 @@ cargo build --release --target wasm32v1-none
 cd app
 npm install
 npm run deploy    # testnet accounts (friendbot), test dollar, all contracts, payees, prescriber, consent
-npm run demo      # starts the shops and the Pix anchor, plays Zelo then Amparo (~4 min)
-npm run panel     # http://localhost:4000 : give by Pix, vote, close the round, watch the care wallet
+npm run panel     # open http://localhost:4000 and use everything from the browser
+                  # (it starts the shops and the simulated Pix anchor for you)
+npm run demo      # optional: the same story as a script, Zelo then Amparo (~4 min)
 ```
 
 `deploy` writes public addresses to `app/deployments/testnet.json` and testnet secret keys to `app/.secrets.testnet.json` (git-ignored). `demo` saves its transaction hashes to `app/deployments/last-demo.json`.

@@ -2,251 +2,149 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kolibri Orbit · Zelo + Amparo</title>
-<style>
-  :root { --ink:#14231d; --muted:#5d6f67; --line:#dfe7e2; --bg:#f6f8f6; --card:#fff; --brand:#1f7a5a; --soft:#e7f3ed; --warn:#9a5b00; --warnbg:#fff4e0; --no:#a3322b; }
-  * { box-sizing:border-box; }
-  body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--ink); background:var(--bg); }
-  header { padding:28px 24px 8px; max-width:1140px; margin:auto; }
-  h1 { margin:0; font-size:26px; letter-spacing:-.01em; }
-  header p { margin:6px 0 0; color:var(--muted); max-width:800px; }
-  main { max-width:1140px; margin:auto; padding:16px 24px 48px; display:grid; gap:16px; grid-template-columns:repeat(auto-fit,minmax(330px,1fr)); }
-  section { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; }
-  section.wide { grid-column:1/-1; }
-  h2 { margin:0 0 4px; font-size:17px; }
-  h2 small { font-weight:500; color:var(--brand); font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-right:6px; }
-  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; }
-  .kpis { display:flex; gap:18px; flex-wrap:wrap; margin-bottom:12px; }
-  .kpi b { display:block; font-size:24px; font-variant-numeric:tabular-nums; }
-  .kpi span { color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
-  .bar { display:flex; height:12px; border-radius:6px; overflow:hidden; background:var(--line); margin:6px 0 10px; }
-  .bar i { display:block; height:100%; }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  td, th { text-align:left; padding:7px 10px 7px 0; border-bottom:1px solid var(--line); vertical-align:middle; }
-  th { color:var(--muted); font-weight:500; font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
-  td.n, th.n { text-align:right; font-variant-numeric:tabular-nums; }
-  .dot { display:inline-block; width:10px; height:10px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
-  .pill { display:inline-block; padding:2px 9px; border-radius:99px; font-size:12px; background:var(--soft); color:var(--brand); }
-  .pill.off { background:#f1e3e2; color:var(--no); }
-  .pill.wait { background:var(--warnbg); color:var(--warn); }
-  ol.feed { list-style:none; margin:0; padding:0; max-height:520px; overflow:auto; }
-  ol.feed li { display:grid; grid-template-columns:64px 76px 1fr auto; gap:10px; padding:7px 0; border-bottom:1px solid var(--line); align-items:center; font-size:14px; }
-  ol.feed time { color:var(--muted); font-variant-numeric:tabular-nums; font-size:13px; }
-  .tag { font-size:11px; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); }
-  a { color:var(--brand); }
-  code { font-size:12px; background:var(--bg); padding:1px 5px; border-radius:5px; word-break:break-all; }
-  .note { font-size:13px; color:var(--muted); margin-top:10px; }
-  button { font:inherit; font-size:13px; padding:6px 12px; border-radius:9px; border:1px solid var(--brand); background:#fff; color:var(--brand); cursor:pointer; }
-  button.primary { background:var(--brand); color:#fff; }
-  button:disabled { opacity:.5; cursor:default; }
-  input, select { font:inherit; padding:7px 9px; border:1px solid var(--line); border-radius:9px; }
-  form.pix { display:flex; flex-wrap:wrap; gap:8px; align-items:center; }
-  .pixbox { display:flex; gap:16px; align-items:flex-start; margin-top:12px; flex-wrap:wrap; }
-  .pixbox img { border:1px solid var(--line); border-radius:10px; }
-  .vote { display:flex; gap:4px; flex-wrap:wrap; }
-  #err, .bad { color:var(--no); }
-  .flow { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:8px; }
-  .flow b { color:var(--ink); font-weight:600; }
-</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
+<link rel="stylesheet" href="pulso.css">
 </head>
-<body>
-<header>
-  <h1>Kolibri Orbit</h1>
-  <p><b>Zelo</b> brings money in: gifts from a wallet or by Pix are split between care institutions in the same transaction, by a vote counted on chain. <b>Amparo</b> takes it out as care: an institution funds a patient's care wallet and an AI agent pays a pharmacy or clinic over x402, only inside the patient's consent and the institution's rules. Live on Stellar testnet; no patient data on chain.</p>
-  <div class="flow"><b>Pix</b> → anchor → <b>inbox</b> → <b>Zelo fund</b> (split by vote) → institutions → <b>care wallet</b> → agent pays over <b>x402</b></div>
-  <p id="err"></p>
+<body class="pulso">
+<header class="band">
+  <img class="bird" src="brand/pulso-beija-flor.png" alt="" aria-hidden="true">
+  <div class="wrap">
+    <div class="topline">
+      <img src="brand/pulso-kolibri-labs.png" alt="Kolibri Labs">
+      <span class="pill-glass"><span class="dot"></span><span id="live">Live on Stellar testnet</span></span>
+    </div>
+    <div class="title-row">
+      <div>
+        <p class="eyebrow" style="color:rgba(255,255,255,.75)">Kolibri Orbit</p>
+        <h1>Zelo + Amparo</h1>
+        <p>Pix gifts split by a vote the contract counts. Care paid by an AI agent, only inside the patient's consent.</p>
+      </div>
+    </div>
+    <div class="head-kpis">
+      <div class="glass main">
+        <p class="eyebrow">Given to care institutions</p>
+        <p class="v" id="kGiven">–</p>
+        <p class="s"><span id="kGifts">–</span> gifts from <span id="kSupp">–</span> supporters, straight to the institutions</p>
+      </div>
+      <div class="glass"><p class="eyebrow">Held by the fund</p><p class="v" id="kHeld">–</p><p class="s">never holds money</p></div>
+      <div class="glass"><p class="eyebrow">Voting round</p><p class="v" id="kRound">–</p><p class="s" id="kRoundS">–</p></div>
+      <div class="glass"><p class="eyebrow">Care paid this month</p><p class="v" id="kCare">–</p><p class="s">by the agent, inside the rules</p></div>
+      <div class="glass"><p class="eyebrow">Care wallet balance</p><p class="v" id="kWallet">–</p><p class="s">Amparo, patient #1</p></div>
+      <div class="glass"><p class="eyebrow">Agent consent</p><p class="v" id="kConsent">–</p><p class="s" id="kConsentS">–</p></div>
+    </div>
+  </div>
 </header>
-<main>
-  <section>
-    <h2><small>Zelo</small>The fund</h2>
-    <p class="sub">The fund never holds money: every gift goes straight to the institutions.</p>
-    <div class="kpis">
-      <div class="kpi"><b id="gifts">–</b><span>gifts</span></div>
-      <div class="kpi"><b id="given">–</b><span>given (test USD)</span></div>
-      <div class="kpi"><b id="supporters">–</b><span>supporters</span></div>
-      <div class="kpi"><b id="held">–</b><span>held by the fund</span></div>
+
+<main class="wrap">
+  <p id="err" class="empty" hidden></p>
+
+  <!-- ZELO -->
+  <section class="sec">
+    <div class="sec-head"><p class="eyebrow">Zelo · money in</p><h2>Who receives, and why</h2></div>
+    <div class="grid g3">
+      <div class="card">
+        <p class="eyebrow">Split now</p>
+        <p class="card-title">Half equal, half by vote</p>
+        <div class="funnel" id="split"></div>
+        <p class="s" id="rule">–</p>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">Give by Pix</p>
+        <p class="card-title">No wallet needed</p>
+        <p class="s">The anchor turns your Pix into dollars at the inbox contract, which can only pass them to the fund. You earn the Zelos.</p>
+        <form id="pixForm" class="form">
+          <input name="name" placeholder="First name" required maxlength="24">
+          <div class="row2"><input name="brl" type="number" min="30" step="1" value="55" required><span class="mono">R$</span></div>
+          <select name="to"><option value="">Community decides</option><option value="institutionA">Only Institution A</option><option value="institutionB">Only Institution B</option><option value="institutionC">Only Institution C</option></select>
+          <button class="btn primary">Create Pix</button>
+        </form>
+        <div id="pixOut"></div>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">Voting round <span id="roundNo"></span></p>
+        <p class="card-title" id="roundTitle">–</p>
+        <p class="s">Zelos are voting power, not a token. One vote per round. Anyone closes the round when time is up.</p>
+        <div id="people" class="people"></div>
+        <button class="btn" id="closeRound" type="button">Close round</button>
+        <p class="result" id="voteMsg"></p>
+      </div>
     </div>
-    <div class="bar" id="splitBar"></div>
-    <table><thead><tr><th>Institution</th><th class="n">Split now</th><th class="n">Received</th></tr></thead><tbody id="insts"></tbody></table>
-    <p class="note" id="rule">–</p>
   </section>
 
-  <section>
-    <h2><small>Zelo</small>Give by Pix</h2>
-    <p class="sub">A simulated Pix on-ramp (Stellar anchor) delivers the dollars to the inbox contract, which can only pass them to the fund. You earn the Zelos, no wallet needed.</p>
-    <form class="pix" id="pixForm">
-      <input name="name" placeholder="Your first name" required maxlength="24" size="14">
-      <input name="brl" type="number" min="30" step="1" value="55" required style="width:90px"> <span>R$</span>
-      <select name="to"><option value="">Community decides</option><option value="institutionA">Only Institution A</option><option value="institutionB">Only Institution B</option><option value="institutionC">Only Institution C</option></select>
-      <button class="primary">Create Pix</button>
-    </form>
-    <div id="pixOut"></div>
-  </section>
-
-  <section>
-    <h2><small>Zelo</small>Voting round <span id="roundNo"></span></h2>
-    <p class="sub">Zelos are a counter, not a token: voting power that never becomes money. One vote per round; anyone closes the round when time is up.</p>
-    <p><span id="roundState" class="pill">–</span> <button id="closeRound" type="button">Close round</button></p>
-    <table><thead><tr><th>Supporter</th><th class="n">Zelos</th><th>Vote this round</th></tr></thead><tbody id="people"></tbody></table>
-    <p class="note" id="voteMsg"></p>
-  </section>
-
-  <section>
-    <h2><small>Amparo</small>Care wallet #1</h2>
-    <p class="sub">A smart account funded by Institution A. The patient's agent can spend only inside these rules.</p>
-    <div class="kpis">
-      <div class="kpi"><b id="wbal">–</b><span>balance</span></div>
-      <div class="kpi"><b id="wspent">–</b><span>spent this month</span></div>
+  <!-- AMPARO -->
+  <section class="health">
+    <img class="bird" src="brand/pulso-beija-flor.png" alt="" aria-hidden="true">
+    <div>
+      <p class="eyebrow">Amparo · money out</p>
+      <h2>Care paid by an agent, inside the rules</h2>
+      <p class="lead">Institution A funds a care wallet for one patient. It is a smart account: the wallet itself checks consent, prescription and caps on every payment, and the agent pays shops over x402.</p>
     </div>
-    <p>Agent consent: <span id="consent">–</span></p>
-    <table><thead><tr><th>Approved payee</th><th>Category</th><th class="n">Monthly cap</th><th>Prescription</th></tr></thead><tbody id="payees"></tbody></table>
-    <p class="note">Anything outside the list needs 2 of 3 approvers and is published as an exception.</p>
+
+    <div class="grid g3 actions">
+      <div class="card act">
+        <p class="k">Institution</p>
+        <p class="s">Move money it received into the care wallet.</p>
+        <button class="btn primary" data-act="fund">Fund the wallet (up to 50.00)</button>
+      </div>
+      <div class="card act">
+        <p class="k">Doctor</p>
+        <p class="s">Registers a prescription: a hash, a 60.00 ceiling, 30 days.</p>
+        <button class="btn primary" data-act="prescription">Register a prescription</button>
+      </div>
+      <div class="card act">
+        <p class="k">Patient</p>
+        <p class="s">Gives or takes back the agent's permission to spend.</p>
+        <button class="btn primary" data-act="consent" id="consentBtn">–</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="k">The agent's shopping list</p>
+      <p class="s">Before signing, the agent asks the wallet. "Try anyway" skips that check so you can see the chain refuse.</p>
+      <div id="catalog" class="catalog"></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <p class="k">Approved payees</p>
+        <div id="payees" class="stmt"></div>
+      </div>
+      <div class="card">
+        <p class="k">Outside the rules</p>
+        <p class="s">An urgent exam at a lab that is not on the list needs 2 of 3 approvers, and is published as an exception.</p>
+        <button class="btn primary" data-act="exception">Pay an exception with 2 approvers</button>
+        <p class="s" style="margin-top:10px">Each institution anchors the hash of its monthly report (totals only, groups under 10 people never shown).</p>
+        <button class="btn" data-act="report">Anchor this month's report</button>
+      </div>
+    </div>
+    <p class="note" id="actMsg">Every button is a real transaction on Stellar testnet.</p>
   </section>
 
-  <section class="wide">
-    <h2>On-chain activity</h2>
-    <p class="sub">Every line links to its transaction on Stellar Expert.</p>
-    <ol class="feed" id="feed"></ol>
+  <!-- ACTIVITY -->
+  <section class="sec">
+    <div class="sec-head"><p class="eyebrow">On chain</p><h2>Everything that happened</h2></div>
+    <div class="card"><div class="stmt feed" id="feed"></div></div>
   </section>
 
-  <section class="wide">
-    <h2>Contracts</h2>
-    <table><tbody id="contracts"></tbody></table>
+  <section class="model">
+    <p class="eyebrow">How it fits</p>
+    <h2>Pix in, care out, <span>nobody holds the pool.</span></h2>
+    <p>Pix → anchor → inbox → Zelo fund (split by the vote) → institutions → care wallet → agent pays over x402. The fund forwards every gift in the same transaction; the inbox can only forward to the fund; the care wallet can only pay approved payees under the rules, or with 2 of 3 approvers.</p>
   </section>
+
+  <section class="sec">
+    <div class="sec-head"><p class="eyebrow">Contracts</p><h2>Check it yourself</h2></div>
+    <div class="grid g2" id="contracts"></div>
+  </section>
+
+  <p class="method"><b>Method.</b> Read live from Stellar testnet: contract views and events, no database. Amounts in a test dollar (7 decimals). Pix is simulated by our own anchor (a "paid" button replaces the bank). Institutions, shops and people are fictitious. No patient data on chain: prescriptions and reports are hashes.</p>
+  <footer class="rodape"><span>Kolibri Labs · Stellar Hacks: Full Orbit</span><a href="https://github.com/fredericosanntana/kolibri-orbit" target="_blank" rel="noopener">Source code</a></footer>
 </main>
-<script>
-  const $ = (id) => document.getElementById(id);
-  const money = (n) => Number(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  const colors = ["#1f7a5a", "#6fb59a", "#b9dccb", "#9a5b00"];
-  const el = (tag, props = {}, ...kids) => {
-    const n = Object.assign(document.createElement(tag), props);
-    kids.forEach((k) => n.append(k));
-    return n;
-  };
-  const link = (href, text) => el("a", { href, target: "_blank", rel: "noopener", textContent: text });
-
-  async function post(url, body) {
-    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body ?? {}) });
-    const j = await r.json();
-    if (!r.ok) throw new Error(j.error || r.status);
-    return j;
-  }
-
-  function renderZelo(z) {
-    $("gifts").textContent = z.gifts;
-    $("given").textContent = money(z.given);
-    $("supporters").textContent = z.supporters;
-    $("held").textContent = money(z.fundBalance);
-    $("splitBar").replaceChildren(...z.institutions.map((i, k) => el("i", { style: `width:${i.percent}%;background:${colors[k % colors.length]}`, title: `${i.name} ${i.percent}%` })));
-    $("insts").replaceChildren(...z.institutions.map((i, k) => el("tr", {},
-      el("td", {}, el("span", { className: "dot", style: `background:${colors[k % colors.length]}` }), i.name, i.active ? "" : el("span", { className: "pill off", textContent: " suspended" })),
-      el("td", { className: "n", textContent: `${i.percent.toFixed(2)}%` }),
-      el("td", { className: "n", textContent: money(i.balance) }))));
-    $("rule").textContent = `Minimum gift US$ ${z.minDonation}. ${z.zelosPerUsd} Zelos per dollar. Split = half equal between active institutions + half by the last round's votes.`;
-    $("roundNo").textContent = z.round.number;
-    const left = Math.round(z.round.endsAt - Date.now() / 1000);
-    $("roundState").className = left > 0 ? "pill" : "pill wait";
-    $("roundState").textContent = left > 0 ? `open · ${left} s left · ${z.round.voters} voted` : `time is up · ${z.round.voters} voted · anyone can close it`;
-    $("closeRound").disabled = left > 0;
-    $("people").replaceChildren(...z.people.map((p) => {
-      const voted = p.votedIn === z.round.number;
-      const cell = el("td");
-      if (!p.zelos) cell.append(el("span", { className: "note", textContent: "no Zelos yet" }));
-      else if (voted) cell.append(el("span", { className: "pill", textContent: "voted" }));
-      else if (left <= 0) cell.append(el("span", { className: "note", textContent: "round over" }));
-      else {
-        const box = el("div", { className: "vote" });
-        z.institutions.forEach((inst, k) => {
-          if (!inst.active) return;
-          const b = el("button", { type: "button", textContent: `All to ${inst.name.replace("Institution ", "")}` });
-          b.addEventListener("click", async () => {
-            const weights = z.institutions.map((_, j) => (j === k ? 10000 : 0));
-            box.querySelectorAll("button").forEach((x) => (x.disabled = true));
-            $("voteMsg").textContent = `Sending ${p.name}'s vote…`;
-            try { const r = await post("/api/vote", { name: p.name, weights }); $("voteMsg").replaceChildren("Vote recorded on chain: ", link(r.link, "transaction")); }
-            catch (e) { $("voteMsg").textContent = `Vote refused: ${e.message}`; }
-            refresh();
-          });
-          box.append(b);
-        });
-        cell.append(box);
-      }
-      return el("tr", {}, el("td", { textContent: p.name + (p.pix ? " (Pix)" : "") }), el("td", { className: "n", textContent: p.zelos }), cell);
-    }));
-  }
-
-  function renderCare(c) {
-    $("wbal").textContent = money(c.balance);
-    $("wspent").textContent = money(c.spentThisMonth);
-    $("consent").replaceChildren(c.consent.active
-      ? el("span", { className: "pill", textContent: `active · up to ${money(c.consent.monthlyCap)}/month · until ${new Date(c.consent.expiresAt * 1000).toLocaleDateString()}` })
-      : el("span", { className: "pill off", textContent: "revoked" }));
-    $("payees").replaceChildren(...c.payees.map((p) => el("tr", {},
-      el("td", { textContent: p.name }), el("td", { textContent: p.category }),
-      el("td", { className: "n", textContent: money(p.monthlyCap) }), el("td", { textContent: p.needsPrescription ? "required" : "no" }))));
-  }
-
-  async function refresh() {
-    try {
-      const d = await (await fetch("/api/state")).json();
-      if (d.error) throw new Error(d.error);
-      $("err").textContent = "";
-      renderZelo(d.zelo);
-      renderCare(d.care);
-      $("feed").replaceChildren(...d.feed.map((f) => el("li", {},
-        el("time", { textContent: new Date(f.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) }),
-        el("span", { className: "tag", textContent: f.kind }),
-        el("span", { textContent: f.text }),
-        link(f.link, "tx"))));
-      $("contracts").replaceChildren(...Object.entries(d.contracts).map(([k, v]) => el("tr", {},
-        el("td", { textContent: k }), el("td", {}, link(v.link, v.id)))));
-    } catch (e) {
-      $("err").textContent = `Could not read the chain: ${e.message}`;
-    }
-  }
-
-  $("closeRound").addEventListener("click", async () => {
-    $("closeRound").disabled = true;
-    try { const r = await post("/api/close-round"); $("voteMsg").replaceChildren("Round closed, new split set by the contract: ", link(r.link, "transaction")); }
-    catch (e) { $("voteMsg").textContent = `Could not close: ${e.message}`; }
-    refresh();
-  });
-
-  $("pixForm").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const f = new FormData(ev.target);
-    const out = $("pixOut");
-    out.replaceChildren(el("p", { className: "note", textContent: "Asking the anchor for a Pix…" }));
-    try {
-      const job = await post("/api/pix", { name: f.get("name"), brl: Number(f.get("brl")), to: f.get("to") || null });
-      const status = el("p", { className: "note", textContent: `Status: ${job.status}` });
-      const simulate = el("button", { type: "button", className: "primary", textContent: "Simulate: Pix paid" });
-      simulate.addEventListener("click", async () => {
-        simulate.disabled = true;
-        await post(`/api/pix/${job.id}/simulate`).catch(() => {});
-      });
-      out.replaceChildren(el("div", { className: "pixbox" },
-        el("img", { src: job.qr, width: 160, height: 160, alt: "Pix QR code" }),
-        el("div", {},
-          el("p", {}, el("b", { textContent: `R$ ${job.brl}` }), ` → US$ ${job.usd} at the inbox`),
-          el("p", { className: "note" }, "Pix copia e cola: ", el("code", { textContent: job.brCode.slice(0, 60) + "…" })),
-          simulate, status)));
-      const timer = setInterval(async () => {
-        const j = await (await fetch(`/api/pix/${job.id}`)).json();
-        status.replaceChildren(`Status: ${j.status}`);
-        if (j.anchorLink) status.append(" · ", link(j.anchorLink, "anchor → inbox"));
-        if (j.flushLink) status.append(" · ", link(j.flushLink, "inbox → institutions"));
-        if (j.status === "done") status.append(` · ${f.get("name")} earned ${j.zelos} Zelos`);
-        if (j.status === "done" || j.status.startsWith("failed")) { clearInterval(timer); refresh(); }
-      }, 2000);
-    } catch (e) {
-      out.replaceChildren(el("p", { className: "bad", textContent: e.message }));
-    }
-  });
-
-  refresh();
-  setInterval(refresh, 10000);
-</script>
+<script src="app.js"></script>
 </body>
 </html>

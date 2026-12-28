@@ -9,10 +9,12 @@ import QRCode from "qrcode";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import {
-  Keypair, server, read, load, save, submit, invoke, DEPLOY_FILE, SECRETS_FILE, addr, u32, vecOf,
+  Keypair, server, read, load, save, submit, invoke, DEPLOY_FILE, SECRETS_FILE, addr, u32, u64, i128, bytes32, vecOf,
   scValToNative, contractLink, explorer,
 } from "../lib/net.mjs";
-import { startPixDeposit, anchorTransaction, waitCompleted, flushInbox } from "../lib/pix.mjs";
+import { startPixDeposit, anchorTransaction, waitCompleted, flushInbox, sha256 } from "../lib/pix.mjs";
+import { payingFetch, precheck, approversSignature, ERRORS } from "../lib/agent.mjs";
+import { randomBytes } from "node:crypto";
 
 const port = Number(process.argv[2] || 4000);
 const ANCHOR = process.env.ANCHOR_URL || "http://localhost:4030";
@@ -103,6 +105,22 @@ function describe(e) {
   return null;
 }
 
+// ---- Amparo: the shops the agent can buy from ----
+const SHOPS = {
+  pharmacy: { url: "http://localhost:4021", payTo: A.pharmacy, label: "Pharmacy (approved)" },
+  clinic: { url: "http://localhost:4022", payTo: A.clinic, label: "Clinic (approved)" },
+  unapproved: { url: "http://localhost:4023", payTo: A.donor, label: "Pharmacy not on the list" },
+};
+const CATALOG = [
+  { shop: "pharmacy", sku: "losartan-50mg-30", name: "Losartan 50 mg, 30 tablets", price: 12 },
+  { shop: "pharmacy", sku: "omeprazole-20mg-28", name: "Omeprazole 20 mg, 28 capsules", price: 50 },
+  { shop: "clinic", sku: "consult-follow-up", name: "Follow-up consultation", price: 35 },
+  { shop: "unapproved", sku: "metformin-850mg-60", name: "Metformin 850 mg, 60 tablets", price: 9 },
+];
+const toUnits = (n) => BigInt(Math.round(n * 1e7));
+const kp = (name) => Keypair.fromSecret(sec[name]);
+const pay = payingFetch(dep.careWallet, sec.agent, dep.token);
+
 async function state() {
   const [cfg, insts, split, round, totals, fundBalance, walletBalance, consent, spent, evs] = await Promise.all([
     read(dep.zelo, "config", [], viewer),
@@ -132,6 +150,11 @@ async function state() {
     votedIn: Number(await read(dep.zelo, "voted_in", [addr(s.key)], viewer)),
   })));
 
+  const catalog = await Promise.all(CATALOG.map(async (c) => {
+    const pre = await precheck(dep.careWallet, SHOPS[c.shop].payTo, toUnits(c.price), viewer);
+    return { ...c, shopLabel: SHOPS[c.shop].label, allowed: pre.ok, reason: pre.reason ?? null };
+  }));
+
   const feed = evs.map((e) => { const d = describe(e); return d && { ...d, at: e.at, tx: e.tx, link: explorer(e.tx) }; }).filter(Boolean);
   feed.sort((a, b) => (a.at < b.at ? 1 : -1));
 
@@ -151,6 +174,8 @@ async function state() {
       spentThisMonth: usd(spent),
       consent: consent ? { active: true, monthlyCap: usd(consent.monthly_cap), expiresAt: Number(consent.expires_at) } : { active: false },
       payees: payees.filter(Boolean),
+      catalog,
+      institutionBalance: usd(balances[0]),
     },
     feed,
   };
@@ -239,7 +264,90 @@ app.post("/api/close-round", async (_req, res) => {
   } catch (e) { res.status(400).json({ error: String(e?.message ?? e).slice(0, 200) }); }
 });
 
+// ---- Amparo actions (each one is a real testnet transaction) ----
+const act = (fn) => async (req, res) => {
+  try { res.json(await fn(req.body ?? {})); } catch (e) { res.status(400).json({ ok: false, error: String(e?.message ?? e).slice(0, 220) }); }
+};
+
+app.post("/api/amparo/fund", act(async ({ amount = 50 }) => {
+  const have = usd(await read(dep.token, "balance", [addr(A.institutionA)], viewer));
+  const a = Math.floor(Math.min(Math.max(Number(amount) || 50, 5), 200, have) * 100) / 100;
+  if (a < 1) return { ok: false, text: "Institution A has nothing left to move. Give by Pix first: part of every gift reaches it." };
+  const r = await submit(kp("institutionA"), invoke(dep.token, "transfer", [addr(A.institutionA), addr(dep.careWallet), i128(toUnits(a))]));
+  return { ok: true, text: `Institution A moved ${a.toFixed(2)} into the care wallet`, link: explorer(r.hash) };
+}));
+
+app.post("/api/amparo/prescription", act(async () => {
+  const doc = `signed prescription #${randomBytes(4).toString("hex")} (kept in the patient's vault)`;
+  const in30 = Math.floor(Date.now() / 1000) + 30 * 86400;
+  const r = await submit(kp("doctor"), invoke(dep.careWallet, "add_prescription", [addr(A.doctor), bytes32(sha256(doc)), i128(toUnits(60)), u64(in30)]));
+  return { ok: true, text: "Prescription registered: a hash, a 60.00 ceiling and 30 days. No medical content on chain.", link: explorer(r.hash) };
+}));
+
+app.post("/api/amparo/buy", act(async ({ sku, force = false }) => {
+  const item = CATALOG.find((c) => c.sku === sku);
+  if (!item) throw new Error("unknown item");
+  const shop = SHOPS[item.shop];
+  if (!force) {
+    const pre = await precheck(dep.careWallet, shop.payTo, toUnits(item.price), viewer);
+    if (!pre.ok) return { ok: false, refused: "agent", text: `The agent will not sign: ${pre.reason}.` };
+  }
+  try {
+    const res = await pay(`${shop.url}/buy/${item.sku}`, { method: "POST" });
+    if (!res.ok) return { ok: false, refused: "shop", text: `The shop answered ${res.status}.` };
+    const body = await res.json();
+    const pr = res.headers.get("payment-response") || res.headers.get("x-payment-response");
+    let hash;
+    if (pr) { try { hash = JSON.parse(Buffer.from(pr, "base64").toString()).transaction; } catch {} }
+    return { ok: true, text: `Paid over x402: ${body.item}, order ${body.order}.`, link: hash && explorer(hash) };
+  } catch (e) {
+    const code = Number((String(e).match(/Error\(Contract, #(\d+)\)/) || [])[1])
+      || (await precheck(dep.careWallet, shop.payTo, toUnits(item.price), viewer)).code;
+    return { ok: false, refused: "chain", text: `Refused by the chain (the care wallet's own check): ${ERRORS[code] ?? String(e).slice(0, 120)}.` };
+  }
+}));
+
+app.post("/api/amparo/exception", act(async () => {
+  const signer = {
+    address: dep.careWallet,
+    callback: async (_p, payload) => ({ signatureScVal: approversSignature([kp("approver1"), kp("approver3")], payload) }),
+  };
+  const r = await submit(kp("institutionA"), invoke(dep.token, "transfer", [addr(dep.careWallet), addr(A.lab), i128(toUnits(20))]), { authSigners: [signer] });
+  return { ok: true, text: "Urgent exam at a lab off the list: paid with 2 of 3 approver signatures, published as an exception.", link: explorer(r.hash) };
+}));
+
+app.post("/api/amparo/consent", act(async ({ active }) => {
+  if (active) {
+    const in90 = Math.floor(Date.now() / 1000) + 90 * 86400;
+    const r = await submit(kp("patient"), invoke(dep.careWallet, "grant_consent", [bytes32(kp("agent").rawPublicKey()), i128(toUnits(200)), u64(in90)]));
+    return { ok: true, text: "The patient granted the agent up to 200.00 a month for 90 days.", link: explorer(r.hash) };
+  }
+  const r = await submit(kp("patient"), invoke(dep.careWallet, "revoke_consent", []));
+  return { ok: true, text: "The patient revoked the agent's consent. It stops at once.", link: explorer(r.hash) };
+}));
+
+app.post("/api/zelo/report", act(async () => {
+  const period = Number(new Date().toISOString().slice(0, 7).replace("-", ""));
+  const bal = await read(dep.token, "balance", [addr(A.institutionA)], viewer);
+  const report = JSON.stringify({ institution: "A", period, received_usd: usd(bal).toFixed(2), rule: "groups under 10 people are never published" });
+  try {
+    const r = await submit(kp("institutionA"), invoke(dep.zelo, "anchor_report", [addr(A.institutionA), u32(period), bytes32(sha256(report))]));
+    return { ok: true, text: `Institution A anchored its report for ${period}. It can never be rewritten.`, link: explorer(r.hash) };
+  } catch {
+    return { ok: false, refused: "chain", text: `The report for ${period} is already anchored, and anchors cannot be rewritten.` };
+  }
+}));
+
 app.use(express.static(fileURLToPath(new URL("../panel/", import.meta.url))));
+
+// Start the three shops of the demo (same software; the third was never approved).
+const children = [];
+for (const args of [["pharmacy", "4021"], ["clinic", "4022"], ["pharmacy", "4023", A.donor]]) {
+  fetch(`http://localhost:${args[1]}/catalog`).catch(() => {
+    children.push(spawn(process.execPath, [fileURLToPath(new URL("./pharmacy.mjs", import.meta.url)), ...args], { stdio: ["ignore", "ignore", "inherit"], env: process.env }));
+  });
+}
+process.on("exit", () => children.forEach((c) => c.kill()));
 
 // Start the simulated anchor alongside, unless one is already running.
 fetch(`${ANCHOR}/sep24/info`).catch(() => {
