@@ -1,4 +1,4 @@
-# Care Fund
+# Care Fund (Kolibri Orbit)
 
 **A donation divider that never holds money, and a care wallet where an AI agent can pay for a patient's care only inside the patient's consent and the institution's rules. Built on Stellar (Soroban + x402).**
 
@@ -43,27 +43,27 @@ A Soroban **custom account** (`__check_auth`) funded by an institution for one p
 
 ## Live on testnet
 
-Deployed and exercised by `npm run deploy` and `npm run demo` on 2026-12-21.
+Deployed and exercised by `npm run deploy` and `npm run demo` on 2026-12-28.
 
 | Contract | ID |
 |---|---|
-| Divider | [`CALXH5TO76F4N67PFBPKMHEUAO2RKHUHXXOCAKI7A3IX7U63DL6FSMN6`](https://stellar.expert/explorer/testnet/contract/CALXH5TO76F4N67PFBPKMHEUAO2RKHUHXXOCAKI7A3IX7U63DL6FSMN6) |
-| Care wallet #1 | [`CCYNMEGTH4C77KCE36L26KEITFKC5ZLQ2MPE2ZLDQTUM4AILWI33DRDH`](https://stellar.expert/explorer/testnet/contract/CCYNMEGTH4C77KCE36L26KEITFKC5ZLQ2MPE2ZLDQTUM4AILWI33DRDH) |
-| Test dollar (SAC) | [`CAFERU5QHT2KJ4D3FP5Y52EUEVVMOW6NWKUFOW5FG75DC5PLJT6C4OBD`](https://stellar.expert/explorer/testnet/contract/CAFERU5QHT2KJ4D3FP5Y52EUEVVMOW6NWKUFOW5FG75DC5PLJT6C4OBD) |
+| Divider | [`CBJKSDCHNU7TCEXS6OCFX47YSW5PMD7ASFCLGBICVBH76OWH22WSPYWQ`](https://stellar.expert/explorer/testnet/contract/CBJKSDCHNU7TCEXS6OCFX47YSW5PMD7ASFCLGBICVBH76OWH22WSPYWQ) |
+| Care wallet #1 | [`CC23D5JZ4ZCKI4GOIEKOUJSN5VPDF2FSZLFMEXKKPHB55J7NBJ7RCFWE`](https://stellar.expert/explorer/testnet/contract/CC23D5JZ4ZCKI4GOIEKOUJSN5VPDF2FSZLFMEXKKPHB55J7NBJ7RCFWE) |
+| Test dollar (SAC) | [`CDUNWHV7F6NVH5ITJZVJKMWJ3ECV3KJUWB4RD62SYAGC4RWWA4RGPQB5`](https://stellar.expert/explorer/testnet/contract/CDUNWHV7F6NVH5ITJZVJKMWJ3ECV3KJUWB4RD62SYAGC4RWWA4RGPQB5) |
 
 | Step | Transaction |
 |---|---|
-| Donation, no vote yet: equal split in one tx | [2413249d…](https://stellar.expert/explorer/testnet/tx/2413249d9b8ec1ad9c2cecc1c8b4c8b8b6289edd026e604b5bcb49cb21f5bf8e) |
-| Council (2 of 3) publishes the 55/45 table with the tally hash | [64207514…](https://stellar.expert/explorer/testnet/tx/6420751464bbeb990cdec42b16b04d64b0ee0db5d5b07f5319bed8eb7b61adf8) |
-| Table applied after the waiting period | [d4422149…](https://stellar.expert/explorer/testnet/tx/d44221495ddf1aa748f9226ddd58880116176c2ca296afd4d729652ab2093688) |
-| Donation split by the vote (divider balance stays 0) | [28dd6fbf…](https://stellar.expert/explorer/testnet/tx/28dd6fbfe2eb1fd05a628f1ed13cbd388d0d6fc681513f6f9cd54814bf66c1a2) |
-| Institution funds the care wallet | [b30bbcae…](https://stellar.expert/explorer/testnet/tx/b30bbcaeb0fc94b325590a3fe850857c4804003f8ed8ced005928c7812cb09b7) |
-| Doctor registers a prescription (hash + ceiling + 30 days) | [abc57fbc…](https://stellar.expert/explorer/testnet/tx/abc57fbc1f60ce563de8b7283d7232c5f047ea02bff17ca986a9b7b49a0fba86) |
-| **Agent buys the monthly refill over x402** | [0ad9770c…](https://stellar.expert/explorer/testnet/tx/0ad9770cead5eedd39523dd04f02c4150d8578472fe8127ee795138267dd1fd5) |
-| **Agent pays a follow-up consultation over x402** | [7aaaa7ad…](https://stellar.expert/explorer/testnet/tx/7aaaa7ad8e7f98aff2da68f0ee6c7f8eab595f9a6a2685776f8de962535db0fc) |
-| Exception to a lab off the list, 2 of 3 approvers | [0d8630cd…](https://stellar.expert/explorer/testnet/tx/0d8630cdf877d21f453a414eb320456e91201f1a29f1475f8c034203d7453a0b) |
-| Patient revokes the agent's consent | [53cc3988…](https://stellar.expert/explorer/testnet/tx/53cc39884d78ac48a2558db1ca7500a67a6b16c42283d54a944204b679eda236) |
-| Institution anchors its monthly report hash | [9c59deb9…](https://stellar.expert/explorer/testnet/tx/9c59deb927fa1735b57de1b24f428abef501bfe60199d9fb8e3e15c8e1e3e9d9) |
+| Donation, no vote yet: equal split in one tx | [b5845081…](https://stellar.expert/explorer/testnet/tx/b58450811cf82f275eabbd3d95a03a655a5c6bb8a184c657adbea1a2a5d65bfe) |
+| Council (2 of 3) publishes the 55/45 table with the tally hash | [062a437f…](https://stellar.expert/explorer/testnet/tx/062a437f5ceb44c9d6fc32da75da34f0e6e83bb7ccb36f6d920db508d71887fa) |
+| Table applied after the waiting period | [7ba726df…](https://stellar.expert/explorer/testnet/tx/7ba726df3b234196cdeaef85c08c397a0c62a1600c24ad4728fe3710ee7009e2) |
+| Donation split by the vote (divider balance stays 0) | [0886abd9…](https://stellar.expert/explorer/testnet/tx/0886abd9cd00231f9378e1d5d0c47e4a76b35fdd9d5874e27a6e8838d5c60f6e) |
+| Institution funds the care wallet | [eb6b9732…](https://stellar.expert/explorer/testnet/tx/eb6b9732f0e7867fe33d677f1ba73dbbcdebfe4af942bc8ab13045baeca9979c) |
+| Doctor registers a prescription (hash + ceiling + 30 days) | [6def959d…](https://stellar.expert/explorer/testnet/tx/6def959df7201e8e896557aaf085b3f1285fb93c3c01aea05c6917e249a47a8b) |
+| **Agent buys the monthly refill over x402** | [9ae6f7dc…](https://stellar.expert/explorer/testnet/tx/9ae6f7dcbad9b60867f1be1a2b20eb076166001c93f173146854ed46308ebf51) |
+| **Agent pays a follow-up consultation over x402** | [b8888439…](https://stellar.expert/explorer/testnet/tx/b8888439e270504d46397d80005070492cf329e8ac51d43ee0574564248b8cb9) |
+| Exception to a lab off the list, 2 of 3 approvers | [0424c186…](https://stellar.expert/explorer/testnet/tx/0424c186ebfcc33cf1db4255b0a27344fec2cb32cc4e7c562bdde93d6232b107) |
+| Patient revokes the agent's consent | [969bf35d…](https://stellar.expert/explorer/testnet/tx/969bf35d8124ad82df71d90000852079cb03269523471c96e8a12f7a610b84f0) |
+| Institution anchors its monthly report hash | [336ee642…](https://stellar.expert/explorer/testnet/tx/336ee642b94e59f834e10fcd2444855b662e10eb689e6ed0e2443ecffba35664) |
 
 The demo also shows what gets **refused**: applying a table before the waiting period, a refill with no prescription, a purchase above what the prescription allows, a shop the institution never approved, a second consultation above the clinic's monthly cap (refused by the chain itself), and any payment after the patient revokes consent.
 
@@ -87,6 +87,8 @@ npm run panel     # transparency panel on http://localhost:4000
 ```
 
 `deploy` writes the public addresses to `app/deployments/testnet.json` and the testnet secret keys to `app/.secrets.testnet.json` (git-ignored). `demo` saves its transaction hashes to `app/deployments/last-demo.json`.
+
+Stellar RPC keeps contract events for about 7 days, so the panel's activity feed for the deployment above empties after that (balances, tables and reports stay readable). Run `npm run deploy && npm run demo` to get a fresh feed in a minute or two.
 
 If `cargo` complains that `stellar-cli` is missing (the soroban-sdk build script checks for it), install it or set `STELLAR_CLI_VERSION=30.1.0`. Behind an HTTP proxy, run Node with `NODE_USE_ENV_PROXY=1` and `NO_PROXY=localhost,127.0.0.1`.
 
