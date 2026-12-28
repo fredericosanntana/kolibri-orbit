@@ -151,7 +151,7 @@ async function state() {
   })));
 
   const catalog = await Promise.all(CATALOG.map(async (c) => {
-    const pre = await precheck(dep.careWallet, SHOPS[c.shop].payTo, toUnits(c.price), viewer);
+    const pre = await check(SHOPS[c.shop].payTo, toUnits(c.price));
     return { ...c, shopLabel: SHOPS[c.shop].label, allowed: pre.ok, reason: pre.reason ?? null };
   }));
 
@@ -283,6 +283,15 @@ app.post("/api/close-round", async (_req, res) => {
 });
 
 // ---- Amparo actions (each one is a real testnet transaction) ----
+// The wallet's own would_allow covers consent, prescription, payees and caps; the money
+// itself is checked here too, so an item is only shown as allowed when it can really be paid.
+async function check(payTo, amount) {
+  const pre = await precheck(dep.careWallet, payTo, amount, viewer);
+  if (!pre.ok) return pre;
+  const bal = BigInt(await read(dep.token, "balance", [addr(dep.careWallet)], viewer));
+  if (bal < BigInt(amount)) return { ok: false, code: -1, reason: "the care wallet needs money: press \"Fund the wallet\"" };
+  return pre;
+}
 const act = (fn) => async (req, res) => {
   try { res.json(await fn(req.body ?? {})); } catch (e) { res.status(400).json({ ok: false, error: String(e?.message ?? e).slice(0, 220) }); }
 };
@@ -290,7 +299,7 @@ const act = (fn) => async (req, res) => {
 app.post("/api/amparo/fund", act(async ({ amount = 50 }) => {
   const have = usd(await read(dep.token, "balance", [addr(A.institutionA)], viewer));
   const a = Math.floor(Math.min(Math.max(Number(amount) || 50, 5), 200, have) * 100) / 100;
-  if (a < 1) return { ok: false, text: "Institution A has nothing left to move. Give by Pix first: part of every gift reaches it." };
+  if (a < 1) return { ok: false, text: "Institution A has nothing left to move. Give by Pix and choose \"Only Institution A\", then fund the wallet again." };
   const r = await submit(kp("institutionA"), invoke(dep.token, "transfer", [addr(A.institutionA), addr(dep.careWallet), i128(toUnits(a))]));
   return { ok: true, text: `Institution A moved ${a.toFixed(2)} into the care wallet`, link: explorer(r.hash) };
 }));
@@ -307,7 +316,7 @@ app.post("/api/amparo/buy", act(async ({ sku, force = false }) => {
   if (!item) throw new Error("unknown item");
   const shop = SHOPS[item.shop];
   if (!force) {
-    const pre = await precheck(dep.careWallet, shop.payTo, toUnits(item.price), viewer);
+    const pre = await check(shop.payTo, toUnits(item.price));
     if (!pre.ok) return { ok: false, refused: "agent", text: `The agent will not sign: ${pre.reason}.` };
   }
   try {
@@ -320,7 +329,8 @@ app.post("/api/amparo/buy", act(async ({ sku, force = false }) => {
     return { ok: true, text: `Paid over x402: ${body.item}, order ${body.order}.`, link: hash && explorer(hash) };
   } catch (e) {
     const code = Number((String(e).match(/Error\(Contract, #(\d+)\)/) || [])[1])
-      || (await precheck(dep.careWallet, shop.payTo, toUnits(item.price), viewer)).code;
+      || (await check(shop.payTo, toUnits(item.price))).code;
+    if (code === -1) return { ok: false, refused: "chain", text: "Refused: the care wallet does not have enough money. Press \"Fund the wallet\" first." };
     return { ok: false, refused: "chain", text: `Refused by the chain (the care wallet's own check): ${ERRORS[code] ?? String(e).slice(0, 120)}.` };
   }
 }));
