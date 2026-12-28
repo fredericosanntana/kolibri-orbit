@@ -1,6 +1,9 @@
 // End-to-end demo on Stellar testnet. Run after `npm run deploy`.
-// Starts the shops, then plays the whole cycle: donation split by the vote,
-// a care budget, the agent buying under the rules, refusals, an exception
+// ZELO (money in): gifts from a wallet and by Pix (through a simulated
+// anchor and the inbox contract) are split between institutions in the same
+// transaction; supporters vote with Zelos and the contract sets the split.
+// AMPARO (money out): an institution funds a patient's care wallet and an AI
+// agent pays a pharmacy and a clinic over x402, inside consent and rules.
 // with two approvers, and the monthly report anchored on chain.
 import { spawn } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
@@ -9,6 +12,7 @@ import {
   addr, i128, u32, u64, bytes32, vecOf, none, nativeToScVal, xdr,
 } from "../lib/net.mjs";
 import { payingFetch, precheck, approversSignature, ERRORS } from "../lib/agent.mjs";
+import { startPixDeposit, waitCompleted, flushInbox } from "../lib/pix.mjs";
 
 const dep = load(DEPLOY_FILE);
 const sec = load(SECRETS_FILE);
@@ -27,7 +31,8 @@ const keep = (name, hash) => record.steps.push({ name, hash });
 
 const children = [];
 function startShop(args) {
-  const c = spawn(process.execPath, ["services/pharmacy.mjs", ...args], { stdio: ["ignore", "pipe", "inherit"], env: process.env });
+  const script = args[0].endsWith(".mjs") ? `services/${args.shift().split("/").pop()}` : "services/pharmacy.mjs";
+  const c = spawn(process.execPath, [script, ...args], { stdio: ["ignore", "pipe", "inherit"], env: process.env });
   children.push(c);
   return new Promise((res) => c.stdout.on("data", (d) => { if (String(d).includes("listening")) res(); }));
 }
@@ -38,38 +43,100 @@ await Promise.all([
   startShop(["clinic", "4022"]),
   // Same software, but its address was never approved by the institution.
   startShop(["pharmacy", "4023", A.donor]),
+  startShop(["../services/anchor.mjs", "4030"]),
 ]);
 
-step("1. A donor gives 100 test USD, 'community decides' (no vote yet: equal split)");
-let r = await submit(kp.donor, invoke(dep.divisor, "donate", [addr(A.donor), i128(usd(100)), none()]));
-ok(`split in the same transaction: A ${fmt(await balance(A.institutionA))} / B ${fmt(await balance(A.institutionB))}`, r.hash);
-keep("donation equal split", r.hash);
+const ANCHOR = "http://localhost:4030";
+const INST = [A.institutionA, A.institutionB, A.institutionC];
+const names = { [A.institutionA]: "A", [A.institutionB]: "B", [A.institutionC]: "C" };
+const balances = async () => Promise.all(INST.map((i) => balance(i)));
+const delta = (b0, b1) => b1.map((v, i) => `${"ABC"[i]} +${fmt(v - b0[i])}`).join(" / ");
+const splitText = (s) => s.map((b, i) => `${"ABC"[i]} ${(Number(b) / 100).toFixed(2)}%`).join(", ");
+const relayer = kp.relayer;
 
-step("2. The quarterly vote ends 60/40: the council publishes the table, it waits 60 s");
-const tally = JSON.stringify({ quarter: "2027-Q1", voters: 57, result: { A: 0.6, B: 0.4 }, formula: "half equal, half by vote" });
-const shareVal = (who, bps) => xdr.ScVal.scvMap([
-  new xdr.ScMapEntry({ key: nativeToScVal("bps", { type: "symbol" }), val: u32(bps) }),
-  new xdr.ScMapEntry({ key: nativeToScVal("institution", { type: "symbol" }), val: addr(who) }),
-]);
-const table = vecOf([shareVal(A.institutionA, 5500), shareVal(A.institutionB, 4500)]);
-const quorum = vecOf([addr(A.council1), addr(A.council2)]);
-r = await submit(kp.council1, invoke(dep.divisor, "propose_table", [quorum, table, bytes32(sha(tally))]), { authSigners: [kp.council2] });
-ok("table proposed by 2 of 3 council members (55/45 = half equal + half by vote)", r.hash);
-keep("table proposed", r.hash);
-try { await submit(kp.donor, invoke(dep.divisor, "apply_table", [])); } catch { no("applying before the waiting period is refused"); }
-await sleep(65_000);
-r = await submit(kp.donor, invoke(dep.divisor, "apply_table", []));
-ok("table applied by anyone after the waiting period", r.hash);
-keep("table applied", r.hash);
+/** A Pix donation, end to end: anchor QR → paid → dollars at the inbox → split. */
+async function pixGift(who, brl, to = null) {
+  const dep0 = await startPixDeposit(ANCHOR, brl);
+  const t0 = await (await fetch(`${ANCHOR}/sep24/transaction?id=${dep0.id}`)).json();
+  console.log(`  · anchor shows a Pix QR for R$ ${t0.transaction.amount_in} (${t0.transaction.pix.br_code.slice(0, 38)}…)`);
+  await fetch(`${ANCHOR}/pay/${dep0.id}/simulate`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+  const t = await waitCompleted(ANCHOR, dep0.id);
+  ok(`Pix paid: the anchor delivered US$ ${t.amount_out} to the inbox contract`, t.stellar_transaction_id);
+  const b0 = await balances();
+  const r = await flushInbox(relayer, who.publicKey(), t.id, to);
+  ok(`inbox gave it all to the fund: ${delta(b0, await balances())}; inbox balance ${fmt(await balance(dep.inbox))}`, r.hash);
+  return { anchorTx: t.stellar_transaction_id, flush: r.hash };
+}
 
-step("3. Another 100 test USD now follows the vote");
-const a0 = await balance(A.institutionA), b0 = await balance(A.institutionB);
-r = await submit(kp.donor, invoke(dep.divisor, "donate", [addr(A.donor), i128(usd(100)), none()]));
-ok(`A +${fmt((await balance(A.institutionA)) - a0)} / B +${fmt((await balance(A.institutionB)) - b0)}; divisor balance ${fmt(await balance(dep.divisor))}`, r.hash);
-keep("donation by vote", r.hash);
+const carla = Keypair.random(); // a Pix donor: Kolibri keeps her voting key, she never needs a wallet
+await fetch(`https://friendbot.stellar.org?addr=${carla.publicKey()}`);
+// Keep her voting key where the panel looks for Pix supporters.
+{
+  const f = new URL("../.secrets.pix-supporters.json", import.meta.url);
+  const people = load(f, {});
+  people.Carla = { publicKey: carla.publicKey(), secret: carla.secret() };
+  save(f, people);
+}
 
-step("4. Institution A funds one patient's care wallet with 150 test USD");
-r = await submit(kp.institutionA, invoke(dep.token, "transfer", [addr(A.institutionA), addr(dep.careWallet), i128(usd(150))]));
+step("1. ZELO: Ana gives 30 test USD from her wallet, 'community decides' (no vote yet: equal split)");
+let b0 = await balances();
+let r = await submit(kp.ana, invoke(dep.zelo, "donate", [addr(A.ana), addr(A.ana), i128(usd(30)), none()]));
+ok(`split in the same transaction: ${delta(b0, await balances())}; the fund holds ${fmt(await balance(dep.zelo))}`, r.hash);
+ok(`Ana earned ${await read(dep.zelo, "zelos", [addr(A.ana)], A.donor)} Zelos (10 per dollar; a counter, not a token)`);
+keep("zelo gift from wallet", r.hash);
+
+step("2. ZELO + PIX: Carla pays R$ 110 by Pix; she has no wallet at all");
+let p = await pixGift(carla, 110);
+keep("pix: anchor delivers to inbox", p.anchorTx);
+keep("pix: inbox splits into the fund", p.flush);
+ok(`Carla earned ${await read(dep.zelo, "zelos", [addr(carla.publicKey())], A.donor)} Zelos`);
+
+step("3. Gifts below US$ 5 are refused; a gift can also go to one institution");
+try { await submit(kp.bruno, invoke(dep.zelo, "donate", [addr(A.bruno), addr(A.bruno), i128(usd(4)), none()])); }
+catch { no("US$ 4 refused by the contract (minimum US$ 5)"); }
+b0 = await balances();
+r = await submit(kp.bruno, invoke(dep.zelo, "donate", [addr(A.bruno), addr(A.bruno), i128(usd(10)), addr(A.institutionC)]));
+ok(`Bruno gives 10 straight to C: ${delta(b0, await balances())}`, r.hash);
+keep("zelo direct gift", r.hash);
+
+step("4. Voting round: supporters point their Zelos; the contract counts");
+let round = await read(dep.zelo, "round", [], A.donor);
+if (Number(round.ends_at) * 1000 <= Date.now() + 15_000) {
+  // The deploy opened round 1 already; start a fresh one so everyone can vote.
+  await submit(relayer, invoke(dep.zelo, "close_round", []));
+  round = await read(dep.zelo, "round", [], A.donor);
+}
+const w = (a, b, c) => vecOf([u32(a), u32(b), u32(c)]);
+r = await submit(kp.ana, invoke(dep.zelo, "vote", [addr(A.ana), w(10000, 0, 0)]));
+ok(`Ana (${await read(dep.zelo, "zelos", [addr(A.ana)], A.donor)} Zelos) votes 100% A`, r.hash);
+keep("vote", r.hash);
+r = await submit(relayer, invoke(dep.zelo, "vote", [addr(carla.publicKey()), w(0, 5000, 5000)]), { authSigners: [carla] });
+ok("Carla votes 50% B / 50% C (fee sponsored, she signs only her vote)", r.hash);
+r = await submit(kp.bruno, invoke(dep.zelo, "vote", [addr(A.bruno), w(0, 0, 10000)]));
+ok("Bruno votes 100% C", r.hash);
+try { await submit(kp.ana, invoke(dep.zelo, "vote", [addr(A.ana), w(0, 10000, 0)])); } catch { no("Ana cannot vote twice in the same round"); }
+try { await submit(relayer, invoke(dep.zelo, "close_round", [])); } catch { no("closing before the round ends is refused"); }
+
+step("5. The round ends; anyone closes it and the contract sets the new split");
+round = await read(dep.zelo, "round", [], A.donor);
+const wait = Number(round.ends_at) * 1000 - Date.now() + 6000;
+if (wait > 0) { console.log(`  · waiting ${Math.round(wait / 1000)} s for round ${round.number} to end`); await sleep(wait); }
+r = await submit(relayer, invoke(dep.zelo, "close_round", []));
+const split = await read(dep.zelo, "split", [], A.donor);
+ok(`round ${round.number} closed by a passer-by: new split ${splitText(split)} (half equal, half by vote)`, r.hash);
+keep("round closed, split set by the vote", r.hash);
+
+step("6. The next Pix follows the vote: R$ 275 from Carla");
+p = await pixGift(carla, 275);
+keep("pix after the vote", p.flush);
+
+step("7. What each institution received so far");
+const totals = await read(dep.zelo, "totals", [], A.donor);
+for (const i of INST) ok(`institution ${names[i]}: ${fmt(await balance(i))} test USD`);
+ok(`${totals[0]} gifts, US$ ${fmt(totals[1])} given, ${totals[2]} supporters; the fund itself holds ${fmt(await balance(dep.zelo))}`);
+
+step("8. AMPARO: Institution A turns part of what it received into one patient's care wallet (100 test USD)");
+r = await submit(kp.institutionA, invoke(dep.token, "transfer", [addr(A.institutionA), addr(dep.careWallet), i128(usd(100))]));
 ok(`care wallet balance ${fmt(await balance(dep.careWallet))}`, r.hash);
 keep("care wallet funded", r.hash);
 
@@ -99,34 +166,34 @@ async function buy(base, sku, payTo, price, { skipPrecheck = false } = {}) {
   }
 }
 
-step("5. The agent tries to refill a medicine with no prescription on file");
+step("9. The agent tries to refill a medicine with no prescription on file");
 await buy("http://localhost:4021", "losartan-50mg-30", A.pharmacy, 12);
 
-step("6. The doctor registers the prescription: only a hash, a value ceiling and 30 days");
+step("10. The doctor registers the prescription: only a hash, a value ceiling and 30 days");
 const rxDoc = `signed prescription #${randomBytes(4).toString("hex")} (kept in the patient's vault, never on chain)`;
 const in30 = Math.floor(Date.now() / 1000) + 30 * 86400;
 r = await submit(kp.doctor, invoke(dep.careWallet, "add_prescription", [addr(A.doctor), bytes32(sha(rxDoc)), i128(usd(60)), u64(in30)]));
 ok("prescription registered", r.hash);
 keep("prescription", r.hash);
 
-step("7. The agent buys the refill over x402; the contract checks every rule");
+step("11. The agent buys the refill over x402; the contract checks every rule");
 let h = await buy("http://localhost:4021", "losartan-50mg-30", A.pharmacy, 12);
 if (typeof h === "string") keep("x402 refill", h);
 
-step("8. Something more expensive than the prescription allows");
+step("12. Something more expensive than the prescription allows");
 await buy("http://localhost:4021", "omeprazole-20mg-28", A.pharmacy, 50);
 
-step("9. A shop the institution never approved");
+step("13. A shop the institution never approved");
 await buy("http://localhost:4023", "metformin-850mg-60", A.donor, 9);
 
-step("10. A follow-up consultation at the approved clinic");
+step("14. A follow-up consultation at the approved clinic");
 h = await buy("http://localhost:4022", "consult-follow-up", A.clinic, 35);
 if (typeof h === "string") keep("x402 consult", h);
 
-step("11. A second consultation would pass the clinic's monthly cap (agent skips its own check: the chain refuses)");
+step("15. A second consultation would pass the clinic's monthly cap (agent skips its own check: the chain refuses)");
 await buy("http://localhost:4022", "consult-follow-up", A.clinic, 35, { skipPrecheck: true });
 
-step("12. Exception: an urgent exam at a lab outside the list, signed by 2 approvers");
+step("16. Exception: an urgent exam at a lab outside the list, signed by 2 approvers");
 {
   const lab = Keypair.random().publicKey();
   await fetch(`https://friendbot.stellar.org?addr=${lab}`);
@@ -141,25 +208,26 @@ step("12. Exception: an urgent exam at a lab outside the list, signed by 2 appro
   keep("exception", r.hash);
 }
 
-step("13. The patient revokes the consent; the agent stops at once");
+step("17. The patient revokes the consent; the agent stops at once");
 r = await submit(kp.patient, invoke(dep.careWallet, "revoke_consent", []));
 ok("consent revoked", r.hash);
 keep("consent revoked", r.hash);
 await buy("http://localhost:4021", "metformin-850mg-60", A.pharmacy, 9);
 
-step("14. Institution A anchors its monthly aggregated report");
+
+step("18. Each institution anchors its monthly report: totals only, groups under 10 people never shown");
 const report = JSON.stringify({
-  institution: "A", period: 202612, received_usd: fmt(await balance(A.institutionA)),
+  institution: "A", period: "current", received_usd: fmt(await balance(A.institutionA)),
   care_paid: { pharmacy: "others (<10 people)", consult: "others (<10 people)" },
   rule: "groups under 10 people are never published",
 });
 const period = Number(new Date().toISOString().slice(0, 7).replace("-", ""));
 try {
-  r = await submit(kp.institutionA, invoke(dep.divisor, "anchor_report", [addr(A.institutionA), u32(period), bytes32(sha(report))]));
-  ok(`report hash ${sha(report).toString("hex").slice(0, 16)}… anchored for ${period}`, r.hash);
+  r = await submit(kp.institutionA, invoke(dep.zelo, "anchor_report", [addr(A.institutionA), u32(period), bytes32(sha(report))]));
+  ok(`report hash ${sha(report).toString("hex").slice(0, 16)}… anchored for ${period}; it can never be rewritten`, r.hash);
   keep("report anchored", r.hash);
 } catch { no(`report for ${period} was already anchored (anchors are immutable)`); }
 
-save(new URL("../deployments/last-demo.json", import.meta.url), { ...record, at: new Date().toISOString() });
+save(new URL("../deployments/last-demo.json", import.meta.url), { ...record, carla: carla.publicKey(), at: new Date().toISOString() });
 console.log("\nDone. Transactions saved to deployments/last-demo.json");
 process.exit(0);

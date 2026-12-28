@@ -11,6 +11,25 @@ export const HORIZON_URL = process.env.STELLAR_HORIZON_URL || "https://horizon-t
 export const PASSPHRASE = Networks.TESTNET;
 export const server = new rpc.Server(RPC_URL);
 
+// The public testnet RPC sheds load now and then ("preflight queue full",
+// 429/503). Retry those calls a few times with backoff.
+const transient = (e) => /retry later|queue full|429|503|ECONNRESET|ETIMEDOUT|socket hang up/i.test(String(e?.message ?? e)) || e?.code === -32004;
+for (const m of ["getAccount", "simulateTransaction", "sendTransaction", "getTransaction", "getEvents", "getHealth", "getLatestLedger"]) {
+  const orig = server[m].bind(server);
+  server[m] = async (...args) => {
+    for (let i = 0; ; i++) {
+      try {
+        const r = await orig(...args);
+        if (m === "sendTransaction" && r?.status === "TRY_AGAIN_LATER" && i < 6) { await new Promise((ok) => setTimeout(ok, 1500 * (i + 1))); continue; }
+        return r;
+      } catch (e) {
+        if (!transient(e) || i >= 6) throw e;
+        await new Promise((ok) => setTimeout(ok, 1500 * (i + 1)));
+      }
+    }
+  };
+}
+
 const ROOT = new URL("../", import.meta.url);
 export const DEPLOY_FILE = new URL("deployments/testnet.json", ROOT);
 export const SECRETS_FILE = new URL(".secrets.testnet.json", ROOT);
