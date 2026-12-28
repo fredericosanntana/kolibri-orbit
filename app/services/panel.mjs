@@ -197,7 +197,25 @@ async function personKey(name) {
 }
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "8kb" }));
+
+// Public demo guard: every button spends testnet fees from shared demo accounts, so cap
+// actions per visitor and per day. Keys never leave this server; the page gets only results.
+app.set("trust proxy", 1);
+const PER_IP_HOUR = Number(process.env.PANEL_PER_IP_HOUR ?? 40);
+const PER_DAY = Number(process.env.PANEL_PER_DAY ?? 1500);
+const hits = new Map(); let day = { start: Date.now(), n: 0 };
+app.use((req, res, next) => {
+  if (req.method !== "POST") return next();
+  const now = Date.now();
+  if (now - day.start > 86_400_000) day = { start: now, n: 0 };
+  const ip = req.ip ?? "?";
+  const h = (hits.get(ip) ?? []).filter((t) => now - t < 3_600_000);
+  if (h.length >= PER_IP_HOUR || day.n >= PER_DAY)
+    return res.status(429).json({ ok: false, error: "Demo limit reached for now. Please try again in a while.", text: "Demo limit reached for now. Please try again in a while." });
+  h.push(now); hits.set(ip, h); day.n++;
+  next();
+});
 
 app.get("/api/state", async (_req, res) => {
   try { res.json(await state()); } catch (e) { res.status(500).json({ error: String(e?.message ?? e) }); }
@@ -356,4 +374,4 @@ fetch(`${ANCHOR}/sep24/info`).catch(() => {
   process.on("SIGINT", () => process.exit(0));
   process.on("SIGTERM", () => process.exit(0));
 });
-app.listen(port, () => console.log(`panel on http://localhost:${port}`));
+app.listen(port, process.env.PANEL_HOST ?? "127.0.0.1", () => console.log(`panel on http://localhost:${port}`));
