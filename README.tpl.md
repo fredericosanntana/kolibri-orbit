@@ -10,6 +10,8 @@ Pix ─▶ anchor ─▶ inbox ─▶ Zelo fund ──(split by the vote)──�
                       forward)
 ```
 
+**Live demo (Stellar testnet): https://orbit-195-200-2-56.sslip.io** (every button is a real testnet transaction; actions are rate limited per visitor).
+
 ![Kolibri Orbit panel](docs/panel.png)
 
 ## The problem
