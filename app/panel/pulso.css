@@ -252,3 +252,11 @@
 .pulso .health > .card, .pulso .health .g2 .card, .pulso .health .actions .card { align-items: stretch; text-align: left; }
 .pulso .health .card .stmt .row { font-size: 14px; }
 .pulso [hidden] { display: none !important; }
+
+.pulso .guide .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.pulso .guide .steps a { display:flex; gap:12px; align-items:flex-start; height:100%; box-sizing:border-box; padding:18px; border-radius:18px; background:#fff; border:1px solid rgba(15,61,40,.08); color:inherit; text-decoration:none; font-size:14px; line-height:1.5; transition:transform .15s; }
+.pulso .guide .steps a:hover { transform:translateY(-2px); }
+.pulso .guide .steps b { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:#0f5132; color:#fff; font-family:"JetBrains Mono",monospace; }
+.pulso .guide .steps strong { display:block; margin-bottom:2px; }
+@media (max-width:900px){ .pulso .guide .steps { grid-template-columns:1fr 1fr; } }
+@media (max-width:560px){ .pulso .guide .steps { grid-template-columns:1fr; } }

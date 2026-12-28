@@ -41,8 +41,19 @@
 <main class="wrap">
   <p id="err" class="empty" hidden></p>
 
+  <!-- GUIDE -->
+  <section class="sec guide">
+    <div class="sec-head"><p class="eyebrow">Try it in 4 steps</p><h2>Money comes in by Pix, and goes out as care</h2></div>
+    <ol class="steps">
+      <li><a href="#zelo"><b>1</b><span><strong>Give by Pix.</strong> Type a name and press "Create Pix", then "Simulate: Pix paid". The gift is split among the three institutions right away, and you earn Zelos.</span></a></li>
+      <li><a href="#vote"><b>2</b><span><strong>Vote.</strong> Each Zelo is one vote. Pick the institution that should get more. When time is up, press "Close round" and the new split starts.</span></a></li>
+      <li><a href="#amparo"><b>3</b><span><strong>Pay for care.</strong> Fund the patient's care wallet, register a prescription, and press "Agent buys". An AI agent pays the pharmacy.</span></a></li>
+      <li><a href="#amparo"><b>4</b><span><strong>Break a rule.</strong> Press "Try anyway" on a red item. The wallet itself refuses: no prescription, over the cap, or a shop not on the list.</span></a></li>
+    </ol>
+  </section>
+
   <!-- ZELO -->
-  <section class="sec">
+  <section class="sec" id="zelo">
     <div class="sec-head"><p class="eyebrow">Zelo · money in</p><h2>Who receives, and why</h2></div>
     <div class="grid g3">
       <div class="card">
@@ -55,7 +66,7 @@
       <div class="card">
         <p class="eyebrow">Give by Pix</p>
         <p class="card-title">No wallet needed</p>
-        <p class="s">The anchor turns your Pix into dollars at the inbox contract, which can only pass them to the fund. You earn the Zelos.</p>
+        <p class="s">Pay a Pix (simulated here). It reaches the fund as dollars and is split among the institutions at once. You earn Zelos to vote.</p>
         <form id="pixForm" class="form">
           <input name="name" placeholder="First name" required maxlength="24">
           <div class="row2"><input name="brl" type="number" min="30" step="1" value="55" required><span class="mono">R$</span></div>
@@ -66,9 +77,9 @@
       </div>
 
       <div class="card">
-        <p class="eyebrow">Voting round <span id="roundNo"></span></p>
+        <p class="eyebrow" id="vote">Voting round <span id="roundNo"></span></p>
         <p class="card-title" id="roundTitle">–</p>
-        <p class="s">Zelos are voting power, not a token. One vote per round. Anyone closes the round when time is up.</p>
+        <p class="s">Each Zelo is one vote (Zelos are not money). Choose who should get more next round. When time runs out, anyone can close the round.</p>
         <div id="people" class="people"></div>
         <button class="btn" id="closeRound" type="button">Close round</button>
         <p class="result" id="voteMsg"></p>
@@ -77,12 +88,12 @@
   </section>
 
   <!-- AMPARO -->
-  <section class="health">
+  <section class="health" id="amparo">
     <img class="bird" src="brand/pulso-beija-flor.png" alt="" aria-hidden="true">
     <div>
       <p class="eyebrow">Amparo · money out</p>
       <h2>Care paid by an agent, inside the rules</h2>
-      <p class="lead">Institution A funds a care wallet for one patient. It is a smart account: the wallet itself checks consent, prescription and caps on every payment, and the agent pays shops over x402.</p>
+      <p class="lead">Institution A puts money in a care wallet for one patient. An AI agent buys medicine for her, but the wallet itself only pays what the prescription allows, within the monthly cap and while the patient agrees. Anything else is refused by the network.</p>
     </div>
 
     <div class="grid g3 actions">
@@ -93,7 +104,7 @@
       </div>
       <div class="card act">
         <p class="k">Doctor</p>
-        <p class="s">Registers a prescription: a hash, a 60.00 ceiling, 30 days.</p>
+        <p class="s">Registers a prescription: up to 60.00, valid for 30 days.</p>
         <button class="btn primary" data-act="prescription">Register a prescription</button>
       </div>
       <div class="card act">
@@ -105,7 +116,7 @@
 
     <div class="card">
       <p class="k">The agent's shopping list</p>
-      <p class="s">Before signing, the agent asks the wallet. "Try anyway" skips that check so you can see the chain refuse.</p>
+      <p class="s">Green items follow the rules: the agent buys and pays the shop. Red items break a rule: press "Try anyway" and watch the network refuse.</p>
       <div id="catalog" class="catalog"></div>
     </div>
 
@@ -116,9 +127,9 @@
       </div>
       <div class="card">
         <p class="k">Outside the rules</p>
-        <p class="s">An urgent exam at a lab that is not on the list needs 2 of 3 approvers, and is published as an exception.</p>
+        <p class="s">An urgent exam at a lab not on the list can still be paid if 2 of 3 approvers sign. It is published as an exception.</p>
         <button class="btn primary" data-act="exception">Pay an exception with 2 approvers</button>
-        <p class="s" style="margin-top:10px">Each institution anchors the hash of its monthly report (totals only, groups under 10 people never shown).</p>
+        <p class="s" style="margin-top:10px">Each month the institution publishes a fingerprint of its report (totals only), so anyone can check it later.</p>
         <button class="btn" data-act="report">Anchor this month's report</button>
       </div>
     </div>
