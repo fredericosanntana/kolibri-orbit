@@ -2,61 +2,61 @@
   "steps": [
     {
       "name": "zelo gift from wallet",
-      "hash": "93ac87a9121565c27ac5b33fa87b28035fadb9f5405db22f78fb1f70b9cb193f"
+      "hash": "1f50c2b01b2c453cd1c36465994f2a6854de51ab6a66d2dc8ccbe47380d02eb6"
     },
     {
       "name": "pix: anchor delivers to inbox",
-      "hash": "3462c7d36ab17af4627ac38b62368bfa9bd2b489f36b5c33f6dec7d26c59a50e"
+      "hash": "3126e3d287e61b67a30e9b7afa4daaebce82356d13eff16a04f53dd039f0bc5e"
     },
     {
       "name": "pix: inbox splits into the fund",
-      "hash": "3c782bc0d9fc3bc633fdad39b54f7c5ca4dafe12895da44c8a5b5336d0cf5d43"
+      "hash": "981c4ae3928c2c7809f711de2935fb7521114f1c5bbb095770bbdde221781f0f"
     },
     {
       "name": "zelo direct gift",
-      "hash": "36fafbb7c2219f81d20bc72ff6707f6fc9f510b03c944797c327a9ca09f76406"
+      "hash": "c403367c0c43a0dfd392933b52252b89a08257c3a32f64c39b4e8a2cd89990c0"
     },
     {
       "name": "vote",
-      "hash": "b1886e8fb5a557a8e547c5db79bd506f151d248fb61b874caa46d34bfc795c92"
+      "hash": "3cbce8a10906a71fd89170137c09c47c51bb6ecaa5facbf1259ace9b35e1d209"
     },
     {
       "name": "round closed, split set by the vote",
-      "hash": "1b14cc854ed11fe47c508328045c9c34a7fbb01a3305f863d0c8b230756b992d"
+      "hash": "28d2cfa4c1573e6a59df290a9adb56aafb3aee800610385c90dda546e8e68ae3"
     },
     {
       "name": "pix after the vote",
-      "hash": "33b8865ce83d1cd79b17d794d544cecbd81ec95459c70c6fc26769390bfd08fd"
+      "hash": "19600d99217dafab29c63af54ed1382834bb70a0a0781f3108c5600073407f35"
     },
     {
       "name": "care wallet funded",
-      "hash": "150802ab6657f8d115be48bddf603715ef92bff921cc18818fd6091f8ba9af53"
+      "hash": "9b5273f15c6c81a9ac1c8448f496e7a2bbb2ec6a7b17b4d9f0d2200d749e75e9"
     },
     {
       "name": "prescription",
-      "hash": "95adcf4a00d7d24f458c341d285d0730a987107f7a71353ec1c1fa4a65e70569"
+      "hash": "6749d8e971cbca4e70acf53d1509a2887cd287dfbe0fd75eebe617e349f2330c"
     },
     {
       "name": "x402 refill",
-      "hash": "caf138aa00621a18114d19e16ef82bf22529aced1bade6fb979e5e3bbcc70028"
+      "hash": "017fd1c4ce9ccc75fe06af527c3835665c4a2b5bbde4922f6562b31a3b4b652c"
     },
     {
       "name": "x402 consult",
-      "hash": "0682e12e3f6f48e66354e1b0f45f50b8f225f3cb8da35577a77e07f044d0eebc"
+      "hash": "5780dbb6cd6054e8e01675b9849e6fb5a73442392b94eaa09efe5e0df941d7f1"
     },
     {
       "name": "exception",
-      "hash": "4c99ef4c1ff12b99c55c439b7f2ee2174648ed3a061c3cc75809e657585e7c79"
+      "hash": "934a7f0353a0b1bc1ff8234a6dfe2b44292aefcf6c3d2e39e930e8833d549cae"
     },
     {
       "name": "consent revoked",
-      "hash": "a923f6a098fd502ca98c317a31dde95957df85eb4ba231cb42bc5ce09eef0b4e"
+      "hash": "d7af3b5c103ed9e13884a935454accccb929ff30b874b1adfc8bd585796ae616"
     },
     {
       "name": "report anchored",
-      "hash": "ff5007fe45fabffdb826940425785bd450b2ce6a3e77f6919c9328aedb497edb"
+      "hash": "010e8aefd9842c41dd29f90d06ac340ad4c5029dbca6fcb7b2625553f9c75281"
     }
   ],
-  "carla": "GAXK7SS5L4G2BUGZRTUBCMR2JBYH5YXSZKDLEESTXCLYGVXVHZUDLD3S",
-  "at": "2026-12-28T19:29:16.958Z"
+  "carla": "GCGYROQH5VJARNTCXYXPS5EZSDSIXZS6D3RMZEYKOERLOXBSDA4L2DMX",
+  "at": "2026-12-28T19:36:36.858Z"
 }

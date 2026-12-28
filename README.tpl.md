@@ -1,0 +1,122 @@
+# Kolibri Orbit: Zelo + Amparo
+
+**Zelo** brings money in: gifts from a wallet or **by Pix** are split between care institutions in the same transaction, following a vote that the contract itself counts. **Amparo** takes it out as care: an institution funds a patient's care wallet, and an AI agent pays a pharmacy or a clinic over **x402**, only inside the patient's consent and the institution's rules. Built on Stellar (Soroban, custom accounts, x402).
+
+Submission for Stellar Hacks: Full Orbit (DoraHacks, December 2026), by Kolibri Labs. Everything here was written during the hackathon window and runs on **Stellar testnet**.
+
+```
+Pix ─▶ anchor ─▶ inbox ─▶ Zelo fund ──(split by the vote)──▶ institutions ─▶ care wallet ─▶ agent pays over x402
+         (on-ramp)   (can only       (never holds money)                      (Amparo)        pharmacy / clinic
+                      forward)
+```
+
+## The problem
+
+Patient associations and care foundations in Brazil raise small donations and spend them on people in continuous care: monthly medicines, follow-up consultations, therapy. Two things break trust:
+
+1. **Donors cannot see where the money went.** It sits in an account, gets mixed, and is reported months later in a PDF. Donors also have no say in which institution needs it most.
+2. **Paying for care is manual.** Someone approves each purchase by hand, so help arrives late; or the family gets cash and nobody knows what it paid for.
+
+And most Brazilian donors pay by **Pix**, not with a crypto wallet. AI agents could do the routine part (refill the monthly medicine, book the follow-up), but nobody should give an agent a funded account with no limits.
+
+## What we built
+
+### Zelo: money in (`contracts/zelo`, `contracts/inbox`)
+
+- **No custody.** A gift moves from the payer straight to the institutions in the same transaction. The fund contract never keeps a balance.
+- **Zelos.** Every gift earns Zelos (10 per dollar here). Zelos are a counter inside the contract, **not a token**: they cannot be moved, sold or redeemed. They are voting power, never money.
+- **Vote counted on chain.** Supporters point their Zelos at institutions, once per round. When the round ends, **anyone** can close it, and the contract sets the new split: **half equal between active institutions, half by votes**. No council publishes numbers; the contract does the math.
+- Minimum gift (US$ 5), gifts straight to one institution, suspended institutions skipped automatically, and each institution anchors the hash of its monthly report, which can never be rewritten.
+- **Pix without a wallet.** A Pix lands in one place, but a "community decides" gift has to be split without anyone holding it. The donor pays a Pix to a Stellar anchor (SEP-24 style); the anchor delivers the dollars to the **inbox contract**. The inbox has no owner and no withdraw: its only function, `flush`, gives the whole balance to the Zelo fund, crediting the Zelos to the person who paid the Pix. Whoever runs the relayer can at worst credit Zelos to the wrong person, never take the money. Pix donors get a voting key kept for them, and the fee of their vote is sponsored.
+
+### Amparo: money out (`contracts/care_wallet`)
+
+A Soroban **custom account** (`__check_auth`) that an institution funds for one patient. Nobody holds a key that can spend it freely.
+
+- The **patient** grants consent to one agent key, with a monthly ceiling and an expiry, and can **revoke it at any time**.
+- The **institution** approves payees (a pharmacy, a clinic), each with a category and a monthly cap.
+- A **verified prescriber** registers a prescription as **a hash, a value ceiling and an expiry**. No medical content goes on chain.
+- On every payment the wallet checks, in the same transaction: consent active, right agent key, only a plain transfer of the care token, payee approved, the patient's monthly ceiling, the payee's cap, and for pharmacies a valid prescription that still covers the amount (consumed as it is used).
+- Anything outside the rules (an urgent exam at a lab not on the list) needs **2 of 3 approvers** and is published as an **exception** event.
+
+### Agent, shops, anchor and panel (`app/`)
+
+- `services/pharmacy.mjs`: a pharmacy or clinic protected by `@x402/express`, settled by an x402 facilitator that **sponsors the fee**.
+- `lib/agent.mjs`: the patient's agent, an x402 client whose **payer is the care wallet contract**. It asks the wallet (`would_allow`) before signing, but the contract is the real guard: the demo shows the chain refusing when the agent skips that check.
+- `services/anchor.mjs`: a **simulated** Pix on-ramp in the shape of a Stellar anchor (SEP-24 subset): it shows a Pix QR (valid BR Code format), and a "paid" button stands in for the bank.
+- `services/panel.mjs` + `panel/`: one page for both sides. Give by Pix (QR → paid → split, with links), vote with your Zelos, close the round, and watch the care wallet. No database: everything is read from contract views and events.
+- `scripts/demo-council.mjs` + `contracts/divisor`: an earlier variant where a 2-of-3 council publishes the split with a waiting period, kept for comparison.
+
+## Live on testnet
+
+Deployed and exercised by `npm run deploy` and `npm run demo` on {{DATE}}.
+
+{{CONTRACTS}}
+
+{{TXS}}
+
+The demo also shows what gets **refused**: a gift under US$ 5, voting twice in a round, closing a round early, a refill with no prescription, a purchase above what the prescription allows, a shop the institution never approved, a second consultation above the clinic's monthly cap (refused by the chain itself), and any payment after the patient revokes consent.
+
+## How to run
+
+Requirements: Rust with the `wasm32v1-none` target, Node.js 22+.
+
+```bash
+# 1. Contracts: tests and build
+rustup target add wasm32v1-none
+cargo test                                  # 26 tests
+cargo build --release --target wasm32v1-none
+
+# 2. App
+cd app
+npm install
+npm run deploy    # testnet accounts (friendbot), test dollar, all contracts, payees, prescriber, consent
+npm run demo      # starts the shops and the Pix anchor, plays Zelo then Amparo (~4 min)
+npm run panel     # http://localhost:4000 : give by Pix, vote, close the round, watch the care wallet
+```
+
+`deploy` writes public addresses to `app/deployments/testnet.json` and testnet secret keys to `app/.secrets.testnet.json` (git-ignored). `demo` saves its transaction hashes to `app/deployments/last-demo.json`.
+
+Stellar RPC keeps contract events for about 7 days, so the activity feed of the deployment above empties after that (balances, splits and reports stay readable). Run `npm run deploy && npm run demo` for a fresh one. If `cargo` asks for `stellar-cli`, install it or set `STELLAR_CLI_VERSION=30.1.0`. Behind an HTTP proxy, run Node with `NODE_USE_ENV_PROXY=1` and `NO_PROXY=localhost,127.0.0.1`.
+
+## What is real and what is simulated
+
+Real, on testnet: all four contracts and every rule above, the vote count, the inbox, the x402 payments (`@x402/express`, `@x402/fetch`, `@x402/stellar`, exact scheme, fee sponsored), the custom-account authorization, the events and the panel.
+
+Simulated, on purpose:
+
+- **The Pix.** The anchor is ours and the "paid" button replaces the bank. A real anchor would also authenticate the wallet (SEP-10) and do KYC. Pointing `ANCHOR_URL` at a real one leaves the inbox and the fund unchanged, as long as it can pay a contract address.
+- **The dollar.** A test asset called `USDC` issued by our own testnet account, not Circle's USDC. The anchor converts at a fixed rate with no fee.
+- **The facilitator.** Each shop runs an x402 facilitator in process.
+- **The shops, institutions and people.** Fictitious.
+- **The prescription.** The prescriber is a testnet key the institution marks as verified; the hash stands for a digitally signed prescription kept off chain (for example ICP-Brasil), checked before registration.
+- **Admin.** One key lists institutions in the demo; in production that is a multisig.
+
+## From hackathon to product
+
+Kolibri Labs already runs a health app in Brazil for patients, associations, foundations and professionals, with Pix in and out through a licensed partner. What is left to switch this on for real is not code: a Pix anchor partner on Stellar that can deliver to a contract, KYB, and the legal steps for a nonprofit fund. Until then the same app can take Pix straight to an institution's own key and anchor the receipt here.
+
+## Design notes
+
+- **Custody, twice avoided.** The fund forwards everything in the same transaction, and the inbox can only forward to the fund. The care wallet can only pay approved payees under the rules, or with 2 of 3 approvers.
+- **Why a custom account and not an allowance?** An allowance only limits an amount. `__check_auth` sees every call the agent's signature would authorize, so it enforces consent, payee list, two caps, prescription coverage and expiry in one place, and refuses anything that is not a plain transfer of the care token.
+- **x402 with a contract payer.** The x402 Stellar exact scheme works with a contract address as payer: the client signs the auth entry, the facilitator rebuilds the transaction and pays the fee. Two details we hit: the default fee ceiling (50,000 stroops) is too low for a smart account that verifies an ed25519 signature, so the shops raise it; and the facilitator accepts only the token's `transfer` event in simulation, so the wallet emits its extra `care_paid` event only for exceptions.
+- **The inbox authorizes exactly what the fund will move.** `flush` asks the fund for a `preview` of the split and authorizes those token transfers as the current contract, nothing else.
+- **Privacy.** Addresses are pseudonymous, prescriptions and reports are hashes, and published reports only show totals for groups of 10 people or more. In production, care wallets would be per program rather than per patient, for the same reason.
+
+## Repository
+
+```
+contracts/zelo          Soroban: Zelo fund, Zelos, vote rounds, split, reports
+contracts/inbox         Soroban: Pix inbox that can only forward to the fund
+contracts/care_wallet   Soroban: Amparo custom account (consent, payees, caps, prescriptions, exceptions)
+contracts/divisor       Soroban: earlier council-published split (variant)
+app/lib                 RPC helpers, care agent (x402 client), Pix helpers and relayer
+app/services            x402 shop, simulated Pix anchor, panel API
+app/scripts             testnet deploy and the end-to-end demos
+app/panel               panel front end (plain HTML, no build step)
+```
+
+## License
+
+MIT, see [LICENSE](LICENSE).
