@@ -12,11 +12,13 @@ async function kRefresh() {
     if (c) {
       $("kAgent").textContent = c.active ? `Allowed, up to ${money(c.monthlyCap)} a month` : "Not allowed";
       $("kConsentBtn").textContent = c.active ? "Revoke" : "Allow with passkey";
+      $("kConsentBtn").className = c.active ? "kbtn dark" : "kbtn primary";
       $("kConsentBtn").dataset.active = c.active ? "1" : "";
     }
-    $("kCofre").replaceChildren(...(K.cofre.length ? K.cofre.slice(0, 3).map((d) => el("div", { className: "kdoc" },
-      el("b", { textContent: d.title }), el("span", { textContent: `${d.issuedBy} · ` }),
-      d.onChain ? (d.link ? link(d.link, "✓ fingerprint on Stellar") : el("span", { textContent: "✓ fingerprint on Stellar" })) : el("span", { textContent: "not registered" }))) :
+    $("kCofre").replaceChildren(...(K.cofre.length ? K.cofre.slice(0, 2).map((d) => el("div", { className: "kdoc" },
+      el("span", { className: "tile", textContent: "Rx" }),
+      el("div", {}, el("b", { textContent: d.title }), el("span", { textContent: `${d.issuedBy} · ` }),
+        d.onChain ? (d.link ? link(d.link, "✓ on Stellar") : el("span", { textContent: "✓ on Stellar" })) : el("span", { textContent: "not registered" })))) :
       [el("p", { className: "kn", textContent: "Empty. Her doctor adds prescriptions here." })]));
   } catch {}
 }

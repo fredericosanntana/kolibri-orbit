@@ -397,7 +397,7 @@ app.get("/api/kolibri", async (_req, res) => {
   try {
     const cofre = await Promise.all(kolibri.cofre.map(async (d) => {
       const rx = await read(dep.careWallet, "prescription", [bytes32(Buffer.from(d.hash, "hex"))], viewer).catch(() => null);
-      return { title: d.title, issuedBy: d.issuedBy, hash: d.hash, onChain: !!rx, link: d.tx && explorer(d.tx) };
+      return { title: `Prescription · ${new Date(d.body.issued).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`, issuedBy: d.issuedBy, hash: d.hash, onChain: !!rx, link: d.tx && explorer(d.tx) };
     }));
     const [instA, wallet] = await Promise.all([
       read(dep.token, "balance", [addr(A.institutionA)], viewer),

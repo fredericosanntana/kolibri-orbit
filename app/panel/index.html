@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Kolibri Orbit · Zelo + Amparo</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap">
 <link rel="stylesheet" href="pulso.css">
 </head>
 <body class="pulso">
@@ -58,46 +56,58 @@
     <p class="s klead">Kolibri is a live care app in Brazil: Kolibri ID with passkeys, a Cofre that keeps the patient's documents and opens them only by permission, a Pix wallet, and modules for doctors and foundations. These four screens are a <b>simulation</b> of where Zelo and Amparo sit inside it, with fictitious people. Every button below is still a real Stellar testnet transaction.</p>
     <div class="kphones">
       <div class="kphone">
-        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri</span><em>Donor</em></div>
-        <p class="kid">@lucas · Kolibri wallet</p>
-        <div class="kcard"><p class="kk">Wallet balance</p><p class="kv">R$ 1,250.00</p><p class="kn">simulated</p></div>
-        <div class="kcard"><p class="kk">Give to care</p>
-          <div class="chips" id="kAmt"><button type="button" data-v="55">R$ 55</button><button type="button" data-v="110" class="on">R$ 110</button><button type="button" data-v="275">R$ 275</button></div>
-          <button class="btn primary kbtn" id="kGive" type="button">Give with Pix</button>
-          <p class="kn">The app pays the Pix for you. No QR, no crypto wallet.</p>
+        <div class="ktop">
+          <div class="kbar"><img src="brand/carteira-icon-192.png" alt=""><span>Kolibri</span><em>Donor</em></div>
+          <p class="kid">Balance in reais</p><p class="kv">R$ 1,250.00</p><p class="kn">@lucas · simulated balance</p>
         </div>
-        <p class="kres" id="kGiveMsg"></p>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">Give to care</p>
+            <div class="chips" id="kAmt"><button type="button" data-v="55">R$ 55</button><button type="button" data-v="110" class="on">R$ 110</button><button type="button" data-v="275">R$ 275</button></div>
+            <button class="kbtn primary" id="kGive" type="button">Give with Pix</button>
+            <p class="kn">The app pays the Pix for you. No QR, no crypto wallet.</p>
+          </div>
+          <p class="kres" id="kGiveMsg"></p>
+        </div>
       </div>
       <div class="kphone">
-        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri Médico</span><em>Doctor</em></div>
-        <p class="kid">Dr. Helena Prado · verified</p>
-        <div class="kcard"><p class="kk">Patient</p><p class="kv sm">@amparo</p><p class="kn">shared her Cofre with you</p></div>
-        <div class="kcard"><p class="kk">New prescription</p><p class="kn">Losartan 50 mg, continuous use · follow-up in 30 days</p>
-          <button class="btn primary kbtn" data-kact="prescription" type="button">Sign and send to her Cofre</button>
-          <p class="kn">The document goes to her Cofre. Only its fingerprint goes on chain.</p>
+        <div class="ktop">
+          <div class="kbar"><img src="brand/medico-icon-192.png" alt=""><span>Kolibri Médico</span><em>Doctor</em></div>
+          <p class="kid">Patient</p><p class="kv">@amparo</p><p class="kn">shared her Cofre with Dr. Helena Prado</p>
         </div>
-        <p class="kres" id="kDocMsg"></p>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">New prescription</p><p class="kv sm">Losartan 50 mg</p><p class="kn">1 tablet a day, continuous use · follow-up in 30 days</p>
+            <button class="kbtn primary" data-kact="prescription" type="button">Sign into her Cofre</button>
+            <p class="kn">The document goes to her Cofre. Only its fingerprint goes on chain.</p>
+          </div>
+          <p class="kres" id="kDocMsg"></p>
+        </div>
       </div>
       <div class="kphone">
-        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri</span><em>Patient</em></div>
-        <p class="kid">@amparo · Kolibri ID</p>
-        <div class="kcard"><p class="kk">Care wallet</p><p class="kv" id="kWalletBal">–</p><p class="kn">paid by Institution A, spent only by the rules</p></div>
-        <div class="kcard"><p class="kk">Care agent</p><p class="kv sm" id="kAgent">–</p>
-          <button class="btn primary kbtn" id="kConsentBtn" type="button">–</button>
+        <div class="ktop">
+          <div class="kbar"><img src="brand/icon-192.png" alt=""><span>Kolibri</span><em>Patient</em></div>
+          <p class="kid">Care wallet</p><p class="kv" id="kWalletBal">–</p><p class="kn">@amparo · paid by Institution A</p>
         </div>
-        <div class="kcard"><p class="kk">Cofre</p><div id="kCofre" class="kcofre"></div></div>
-        <p class="kres" id="kPatMsg"></p>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">Care agent</p><p class="kv sm" id="kAgent">–</p>
+            <button class="kbtn primary" id="kConsentBtn" type="button">–</button>
+          </div>
+          <div class="kcard"><p class="kk">Cofre</p><div id="kCofre" class="kcofre"></div></div>
+          <p class="kres" id="kPatMsg"></p>
+        </div>
       </div>
       <div class="kphone">
-        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri Fundação</span><em>Foundation</em></div>
-        <p class="kid">@institution-a · foundation panel</p>
-        <div class="kcard"><p class="kk">Received from Zelo</p><p class="kv" id="kFound">–</p><p class="kn">straight from donors, the fund never held it</p></div>
-        <div class="kcard"><p class="kk">Amparo program</p>
-          <button class="btn primary kbtn" data-kact="fund" type="button">Fund @amparo's care wallet</button>
-          <button class="btn kbtn" data-kact="report" type="button">Publish this month's report</button>
-          <p class="kn">Totals only. Groups under 10 people are never shown.</p>
+        <div class="ktop">
+          <div class="kbar"><img src="brand/fundacao-icon-192.png" alt=""><span>Kolibri Fundação</span><em>Foundation</em></div>
+          <p class="kid">Received from Zelo</p><p class="kv" id="kFound">–</p><p class="kn">@institution-a · the fund never held it</p>
         </div>
-        <p class="kres" id="kFoundMsg"></p>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">Amparo program</p>
+            <button class="kbtn primary" data-kact="fund" type="button">Fund the care wallet</button>
+            <button class="kbtn" data-kact="report" type="button">Publish the report</button>
+            <p class="kn">Totals only. Groups under 10 people are never shown.</p>
+          </div>
+          <p class="kres" id="kFoundMsg"></p>
+        </div>
       </div>
     </div>
   </section>

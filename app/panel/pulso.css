@@ -202,6 +202,9 @@
 .pulso .goals-note { font-size: 13px; color: var(--p-ink-3); padding: 0 4px; }
 @media (max-width: 560px) { .pulso .phases { grid-template-columns: 1fr; } }
 
+/* Brand fonts, self-hosted (BRAND.md: no request to Google Fonts) */
+@font-face { font-family: "Inter"; src: url("fonts/Inter.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "JetBrains Mono"; src: url("fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; }
 /* Kolibri Orbit additions */
 .pulso .head-kpis { grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 1fr)); }
 .pulso .btn { font: 600 14px var(--p-sans); border-radius: 14px; padding: 10px 16px; min-height: 42px; border: 1.5px solid var(--p-deep); background: #fff; color: var(--p-deep); cursor: pointer; transition: transform .15s var(--p-ease); }
@@ -216,7 +219,7 @@
 .pulso .pixbox { display: grid; grid-template-columns: 120px 1fr; gap: 12px; margin-top: 12px; align-items: start; }
 .pulso .pixbox img { width: 120px; height: 120px; border-radius: 12px; border: 1px solid var(--p-line); }
 .pulso .result { font-size: 13px; color: var(--p-ink-3); min-height: 18px; }
-.pulso .result.bad, .pulso .bad { color: #A3322B; }
+.pulso .result.bad, .pulso .bad { color: #942F23; }
 .pulso .people { display: grid; gap: 8px; margin: 8px 0 12px; }
 .pulso .person { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 14px; background: var(--p-bg); flex-wrap: wrap; }
 .pulso .person .who { display: grid; }
@@ -224,8 +227,8 @@
 .pulso .person .who span { font: 12px var(--p-mono); color: var(--p-ink-3); }
 .pulso .person .votes { display: flex; gap: 4px; }
 .pulso .tagp { font: 600 11px var(--p-mono); letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: var(--p-soft); color: var(--p-deep); }
-.pulso .tagp.no { background: #F6E3E1; color: #A3322B; }
-.pulso .tagp.wait { background: #FFF1D6; color: #8A5300; }
+.pulso .tagp.no { background: #F6E3E1; color: #942F23; }
+.pulso .tagp.wait { background: #FFF1D6; color: #6D4C0B; }
 .pulso .health .actions .card { display: flex; flex-direction: column; gap: 8px; padding: 18px; }
 .pulso .health .actions .card .k, .pulso .health .actions .card .s { grid-column: auto; grid-row: auto; }
 .pulso .health > .card, .pulso .health .g2 .card { display: flex; flex-direction: column; gap: 8px; padding: 20px; border-radius: 22px; }
@@ -256,32 +259,49 @@
 .pulso .guide .steps { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
 .pulso .guide .steps a { display:flex; gap:12px; align-items:flex-start; height:100%; box-sizing:border-box; padding:18px; border-radius:18px; background:#fff; border:1px solid rgba(15,61,40,.08); color:inherit; text-decoration:none; font-size:14px; line-height:1.5; transition:transform .15s; }
 .pulso .guide .steps a:hover { transform:translateY(-2px); }
-.pulso .guide .steps b { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:#0f5132; color:#fff; font-family:"JetBrains Mono",monospace; }
+.pulso .guide .steps b { flex:none; width:30px; height:30px; border-radius:50%; display:grid; place-items:center; background:#0D3B25; color:#fff; font-family:"JetBrains Mono",monospace; }
 .pulso .guide .steps strong { display:block; margin-bottom:2px; }
 @media (max-width:900px){ .pulso .guide .steps { grid-template-columns:1fr 1fr; } }
 @media (max-width:560px){ .pulso .guide .steps { grid-template-columns:1fr; } }
 
-/* Kolibri simulated app screens */
+/* Kolibri simulated app screens: the patient app's own patterns (apps/web index.css .k-app,
+   portal/ui.tsx, portal/carteira.css): ground #E6ECE6, curved green top (k-topo-v3), white cards
+   radius 22 with the ELEVADO shadow, 16-radius buttons (Néctar fill with #06301B text), mono
+   section labels at .22em. No new colors: only the Brand Kit greens. */
 .pulso .klead { max-width: 880px; margin: -6px 0 18px; font-size: 15px; line-height: 1.55; }
 .pulso .kphones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-.pulso .kphone { background: #fff; border: 7px solid #0d2b1d; border-radius: 30px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 30px rgba(13,43,29,.12); min-height: 520px; }
-.pulso .kbar { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #0f5132; }
-.pulso .kbar img { width: 22px; height: 22px; object-fit: contain; filter: brightness(0) saturate(100%) invert(22%) sepia(43%) saturate(900%) hue-rotate(110deg); }
-.pulso .kbar em { margin-left: auto; font-style: normal; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #14b864; }
-.pulso .kid { margin: 0; font-size: 13px; color: #4a5d53; }
-.pulso .kcard { background: #f2f6f3; border-radius: 16px; padding: 12px; display: grid; gap: 6px; }
-.pulso .kk { margin: 0; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #4a5d53; }
-.pulso .kv { margin: 0; font: 600 24px "JetBrains Mono", monospace; color: #0d2b1d; }
-.pulso .kv.sm { font-size: 15px; font-family: Inter, sans-serif; }
-.pulso .kn { margin: 0; font-size: 12px; line-height: 1.45; color: #5c6e64; }
-.pulso .kbtn { width: 100%; justify-content: center; font-size: 13px; padding: 10px 12px; }
+.pulso .kphone { --k-ink: #0D3B25; --k-dim: #4A5A50; --k-link: #0B6B3A; background: #E6ECE6; border: 6px solid #2A3329; border-radius: 34px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 1px 2px rgba(13,59,37,.08), 0 18px 36px -16px rgba(13,59,37,.45); min-height: 540px; color: var(--k-ink); }
+.pulso .ktop { position: relative; padding: 14px 16px 30px; color: #fff; border-radius: 0 0 50% 50% / 0 0 26px 26px;
+  background: radial-gradient(40% 52% at 84% 34%, rgba(232,237,231,.16) 0%, rgba(232,237,231,0) 72%), radial-gradient(74% 86% at 84% 34%, rgba(10,169,91,.5) 0%, rgba(10,169,91,.18) 50%, rgba(10,169,91,0) 80%), linear-gradient(160deg, #1D5539 0%, #2F7550 50%, #4F9068 100%);
+  box-shadow: 0 6px 20px rgba(12,58,36,.16); }
+.pulso .kbar { display: flex; align-items: center; gap: 9px; }
+.pulso .kbar img { width: 30px; height: 30px; border-radius: 9px; }
+.pulso .kbar span { font: 600 15px/1.1 "JetBrains Mono", monospace; letter-spacing: -.02em; }
+.pulso .kbar em { margin-left: auto; font: 500 10.5px "JetBrains Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.65); font-style: normal; }
+.pulso .kid { margin: 14px 0 0; font: 500 11px "JetBrains Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: rgba(255,255,255,.65); }
+.pulso .ktop .kv { margin: 4px 0 0; font: 600 26px/1.05 "JetBrains Mono", monospace; letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #fff; }
+.pulso .ktop .kn { color: rgba(255,255,255,.75); margin-top: 4px; }
+.pulso .kbody { padding: 0 12px 14px; margin-top: -14px; display: flex; flex-direction: column; gap: 10px; position: relative; }
+.pulso .kcard { background: #fff; border: 1px solid #DCE3DB; border-radius: 22px; padding: 13px; display: grid; gap: 7px; box-shadow: 0 1px 2px rgba(13,59,37,.08), 0 12px 28px -14px rgba(13,59,37,.35); }
+.pulso .kk { margin: 0; font: 500 11px "JetBrains Mono", monospace; letter-spacing: .22em; text-transform: uppercase; color: #33433A; }
+.pulso .kv { margin: 0; font: 600 22px "JetBrains Mono", monospace; color: var(--k-ink); font-variant-numeric: tabular-nums; }
+.pulso .kv.sm { font: 600 15px Inter, sans-serif; letter-spacing: -.01em; }
+.pulso .kn { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--k-dim); }
+.pulso .kbtn { display: flex; align-items: center; justify-content: center; width: 100%; height: 46px; border: 0; border-radius: 16px; font: 600 14.5px Inter, sans-serif; cursor: pointer; background: #CFE6D8; color: #0D3B25; transition: transform .15s; }
+.pulso .kbtn:active { transform: scale(.97); }
+.pulso .kbtn.primary { background: #12A85A; color: #06301B; }
+.pulso .kbtn.dark { background: #0D3B25; color: #F4F6F3; }
+.pulso .kbtn:disabled { opacity: .5; }
 .pulso .chips { display: flex; gap: 6px; }
-.pulso .chips button { flex: 1; border: 1px solid #cfe0d5; background: #fff; border-radius: 999px; padding: 6px 0; font: 600 12px Inter, sans-serif; cursor: pointer; }
-.pulso .chips button.on { background: #0f5132; color: #fff; border-color: #0f5132; }
-.pulso .kres { margin: 0; font-size: 12.5px; line-height: 1.45; color: #0f5132; min-height: 18px; }
-.pulso .kres.bad { color: #b42318; }
-.pulso .kcofre { display: grid; gap: 6px; }
-.pulso .kdoc { display: grid; font-size: 12px; line-height: 1.4; background: #fff; border-radius: 10px; padding: 8px; }
-.pulso .kdoc b { font-size: 12.5px; }
+.pulso .chips button { flex: 1; height: 38px; white-space: nowrap; font-size: 12px !important; border: 1px solid #DCE3DB; background: #F4F6F3; border-radius: 999px; font: 600 13px Inter, sans-serif; color: #0D3B25; cursor: pointer; }
+.pulso .chips button.on { background: #0D3B25; color: #F4F6F3; border-color: #0D3B25; }
+.pulso .kres { margin: 0 4px; font-size: 12.5px; line-height: 1.45; color: #035F31; min-height: 18px; }
+.pulso .kres.bad { color: #9B2C1F; }
+.pulso .kres a, .pulso .kdoc a { color: var(--k-link); font-weight: 600; }
+.pulso .kcofre { display: grid; gap: 8px; }
+.pulso .kdoc { display: flex; gap: 10px; align-items: center; font-size: 12px; line-height: 1.4; }
+.pulso .kdoc .tile { flex: none; width: 38px; height: 38px; border-radius: 999px; background: #D6E9DD; display: grid; place-items: center; font: 600 11px "JetBrains Mono", monospace; color: #0D3B25; }
+.pulso .kdoc b { display: block; font-size: 13px; font-weight: 600; }
+.pulso .kdoc span { color: var(--k-dim); }
 @media (max-width: 1100px) { .pulso .kphones { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .pulso .kphones { grid-template-columns: 1fr; } }
