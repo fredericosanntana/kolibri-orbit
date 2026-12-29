@@ -2,7 +2,7 @@
 // ZELO (money in): gifts from a wallet and by Pix (through a simulated
 // anchor and the inbox contract) are split between institutions in the same
 // transaction; supporters vote with Zelos and the contract sets the split.
-// AMPARO (money out): an institution funds a patient's care wallet and an AI
+// AMPARO (money out): an institution funds a patient's care wallet and a software
 // agent pays a pharmacy and a clinic over x402, inside consent and rules.
 // with two approvers, and the monthly report anchored on chain.
 import { spawn } from "node:child_process";

@@ -1,6 +1,6 @@
 # Kolibri Orbit: Zelo + Amparo
 
-**Zelo** brings money in: gifts from a wallet or **by Pix** are split between care institutions in the same transaction, following a vote that the contract itself counts. **Amparo** takes it out as care: an institution funds a patient's care wallet, and an AI agent pays a pharmacy or a clinic over **x402**, only inside the patient's consent and the institution's rules. Built on Stellar (Soroban, custom accounts, x402).
+**Zelo** brings money in: gifts from a wallet or **by Pix** are split between care institutions in the same transaction, following a vote that the contract itself counts. **Amparo** takes it out as care: an institution funds a patient's care wallet, and a software agent pays a pharmacy or a clinic over **x402**, only inside the patient's consent and the institution's rules. Built on Stellar (Soroban, custom accounts, x402).
 
 Submission for Stellar Hacks: Full Orbit (DoraHacks, December 2026), by Kolibri Labs. Everything here was written during the hackathon window and runs on **Stellar testnet**.
 
@@ -144,6 +144,7 @@ Simulated, on purpose:
 - **The Pix.** The anchor is ours and the "paid" button replaces the bank. A real anchor would also authenticate the wallet (SEP-10) and do KYC. Pointing `ANCHOR_URL` at a real one leaves the inbox and the fund unchanged, as long as it can pay a contract address.
 - **The dollar.** A test asset called `USDC` issued by our own testnet account, not Circle's USDC. The anchor converts at a fixed rate with no fee.
 - **The facilitator.** Each shop runs an x402 facilitator in process.
+- **The agent.** It is a plain x402 client that buys when a button or a script asks it to. No AI model is connected in this demo. The care wallet's rules hold for whoever has the agent key, an AI model included.
 - **The shops, institutions and people.** Fictitious.
 - **Kolibri.** The four app screens and `/api/kolibri/*` stand in for the private Kolibri app (see above).
 - **The prescription.** The prescriber is a testnet key the institution marks as verified; the hash stands for a digitally signed prescription kept off chain (for example ICP-Brasil), checked before registration.
