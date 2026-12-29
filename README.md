@@ -10,6 +10,8 @@ Pix ─▶ anchor ─▶ inbox ─▶ Zelo fund ──(split by the vote)──�
                       forward)
 ```
 
+[![CI](https://github.com/fredericosanntana/kolibri-orbit/actions/workflows/ci.yml/badge.svg)](https://github.com/fredericosanntana/kolibri-orbit/actions/workflows/ci.yml)
+
 **Live demo (Stellar testnet): https://orbit-195-200-2-56.sslip.io** (every button is a real testnet transaction; actions are rate limited per visitor).
 
 ![Kolibri Orbit panel](docs/panel.png)
@@ -83,20 +85,26 @@ The demo also shows what gets **refused**: a gift under US$ 5, voting twice in a
 
 ## How to run
 
-Requirements: Rust with the `wasm32v1-none` target, Node.js 22+.
+**Quick start (no Rust needed), Node.js 22+:**
 
 ```bash
-# 1. Contracts: tests and build
+git clone https://github.com/fredericosanntana/kolibri-orbit && cd kolibri-orbit/app
+npm install
+npm start          # first run: deploys your own copy of every contract on testnet (~3 min), then
+                   # opens the panel on http://localhost:4000 (shops and Pix anchor start with it)
+```
+
+No environment variables or accounts are needed: testnet accounts are created and funded with friendbot. `npm start` uses the prebuilt contracts in `app/wasm/` when there is no local Rust build. Or just open the [live demo](https://orbit-195-200-2-56.sslip.io).
+
+**Full build, with the contract tests** (Rust with the `wasm32v1-none` target):
+
+```bash
 rustup target add wasm32v1-none
 cargo test                                  # 26 tests
 cargo build --release --target wasm32v1-none
-
-# 2. App
-cd app
-npm install
+cd app && npm install
 npm run deploy    # testnet accounts (friendbot), test dollar, all contracts, payees, prescriber, consent
-npm run panel     # open http://localhost:4000 and use everything from the browser
-                  # (it starts the shops and the simulated Pix anchor for you)
+npm run panel     # http://localhost:4000
 npm run demo      # optional: the same story as a script, Zelo then Amparo (~4 min)
 ```
 

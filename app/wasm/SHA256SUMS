@@ -1,0 +1,4 @@
+18d8ce63533b1c5f6fa7de5a277b0d3891fc53535b7885944c0479396d3cfec6  app/wasm/care_wallet.wasm
+190910a4c3074aa6f431f817a38374f45509ff5d81acea5c67e622be2eaf1a09  app/wasm/divisor.wasm
+859ead27978ac378c55883c95c38c2e432e4e609b5d1f5c0103d6952058d1f63  app/wasm/inbox.wasm
+c7fa15a6ed294ab0c12bca39a1f1e92fd4aa57d19ef53afe95b4c4e97d4ec314  app/wasm/zelo.wasm

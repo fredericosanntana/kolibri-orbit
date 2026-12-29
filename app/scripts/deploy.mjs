@@ -6,8 +6,14 @@ import {
   addr, i128, u32, u64, sym, bytes32, bool, vecOf, save, DEPLOY_FILE, SECRETS_FILE, contractLink,
 } from "../lib/net.mjs";
 import { fileURLToPath } from "node:url";
+import { existsSync } from "node:fs";
 
-const WASM = (n) => fileURLToPath(new URL(`../../target/wasm32v1-none/release/${n}.wasm`, import.meta.url));
+// Prefer a fresh local build; fall back to the prebuilt contracts in app/wasm (same source,
+// see app/wasm/SHA256SUMS) so the demo also runs on a machine without Rust.
+const WASM = (n) => {
+  const built = fileURLToPath(new URL(`../../target/wasm32v1-none/release/${n}.wasm`, import.meta.url));
+  return existsSync(built) ? built : fileURLToPath(new URL(`../wasm/${n}.wasm`, import.meta.url));
+};
 const log = (...a) => console.log("•", ...a);
 
 const names = ["issuer", "council1", "council2", "council3", "institutionA", "institutionB", "donor",

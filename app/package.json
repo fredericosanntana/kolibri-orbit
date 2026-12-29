@@ -3,6 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "start": "node scripts/start.mjs",
     "deploy": "node scripts/deploy.mjs",
     "pharmacy": "node services/pharmacy.mjs",
     "demo": "node scripts/demo.mjs",
