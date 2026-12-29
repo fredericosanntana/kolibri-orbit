@@ -142,7 +142,7 @@ async function state() {
   const supporters = [
     { name: "Ana (wallet)", key: A.ana },
     { name: "Bruno (wallet)", key: A.bruno },
-    ...Object.entries(pixPeople).map(([n, v]) => ({ name: n, key: v.publicKey, pix: true })),
+    ...Object.entries(pixPeople).reverse().slice(0, 6).map(([n, v]) => ({ name: n, key: v.publicKey, pix: true })),
   ];
   const people = await Promise.all(supporters.map(async (s) => ({
     name: s.name, pix: !!s.pix,
