@@ -221,30 +221,34 @@ app.get("/api/state", async (_req, res) => {
   try { res.json(await state()); } catch (e) { res.status(500).json({ error: String(e?.message ?? e) }); }
 });
 
+async function createPixJob(name, brl, to) {
+  const person = await personKey(name);
+  const d = await startPixDeposit(ANCHOR, brl);
+  const t = await anchorTransaction(ANCHOR, d.id);
+  const job = { id: d.id, name, status: "waiting for the Pix", payUrl: d.url, brCode: t.pix.br_code, brl: t.amount_in, usd: t.amount_out };
+  job.qr = await QRCode.toDataURL(job.brCode, { margin: 1, width: 220 });
+  pixJobs.set(d.id, job);
+  (async () => {
+    try {
+      const done = await waitCompleted(ANCHOR, d.id);
+      job.status = "dollars at the inbox, splitting";
+      job.anchorTx = done.stellar_transaction_id;
+      const r = await flushInbox(relayer, person.publicKey(), d.id, to);
+      job.flushTx = r.hash;
+      job.zelos = Number(r.value);
+      job.status = "done";
+    } catch (e) { job.status = `failed: ${String(e?.message ?? e).slice(0, 120)}`; }
+  })();
+  return job;
+}
+const instTo = (v) => (v && ["institutionA", "institutionB", "institutionC"].includes(v) ? A[v] : null);
+
 app.post("/api/pix", async (req, res) => {
   try {
     const name = String(req.body?.name ?? "").trim().slice(0, 24);
     const brl = Number(req.body?.brl);
-    const to = req.body?.to && ["institutionA", "institutionB", "institutionC"].includes(req.body.to) ? A[req.body.to] : null;
     if (!name || !(brl >= 30)) return res.status(400).json({ error: "Name and at least R$ 30 (the minimum gift is US$ 5)." });
-    const person = await personKey(name);
-    const d = await startPixDeposit(ANCHOR, brl);
-    const t = await anchorTransaction(ANCHOR, d.id);
-    const job = { id: d.id, name, status: "waiting for the Pix", payUrl: d.url, brCode: t.pix.br_code, brl: t.amount_in, usd: t.amount_out };
-    job.qr = await QRCode.toDataURL(job.brCode, { margin: 1, width: 220 });
-    pixJobs.set(d.id, job);
-    (async () => {
-      try {
-        const done = await waitCompleted(ANCHOR, d.id);
-        job.status = "dollars at the inbox, splitting";
-        job.anchorTx = done.stellar_transaction_id;
-        const r = await flushInbox(relayer, person.publicKey(), d.id, to);
-        job.flushTx = r.hash;
-        job.zelos = Number(r.value);
-        job.status = "done";
-      } catch (e) { job.status = `failed: ${String(e?.message ?? e).slice(0, 120)}`; }
-    })();
-    res.json(job);
+    res.json(await createPixJob(name, brl, instTo(req.body?.to)));
   } catch (e) { res.status(500).json({ error: String(e?.message ?? e) }); }
 });
 
@@ -305,10 +309,11 @@ app.post("/api/amparo/fund", act(async ({ amount = 50 }) => {
 }));
 
 app.post("/api/amparo/prescription", act(async () => {
-  const doc = `signed prescription #${randomBytes(4).toString("hex")} (kept in the patient's vault)`;
+  const doc = cofreDoc();
   const in30 = Math.floor(Date.now() / 1000) + 30 * 86400;
-  const r = await submit(kp("doctor"), invoke(dep.careWallet, "add_prescription", [addr(A.doctor), bytes32(sha256(doc)), i128(toUnits(60)), u64(in30)]));
-  return { ok: true, text: "Prescription registered: a hash, a 60.00 ceiling and 30 days. No medical content on chain.", link: explorer(r.hash) };
+  const r = await submit(kp("doctor"), invoke(dep.careWallet, "add_prescription", [addr(A.doctor), bytes32(Buffer.from(doc.hash, "hex")), i128(toUnits(60)), u64(in30)]));
+  doc.tx = r.hash; saveCofre();
+  return { ok: true, text: "Prescription registered: the document stays in the patient's Kolibri Cofre; only its fingerprint, a 60.00 ceiling and 30 days go on chain.", link: explorer(r.hash) };
 }));
 
 app.post("/api/amparo/buy", act(async ({ sku, force = false }) => {
@@ -344,14 +349,15 @@ app.post("/api/amparo/exception", act(async () => {
   return { ok: true, text: "Urgent exam at a lab off the list: paid with 2 of 3 approver signatures, published as an exception.", link: explorer(r.hash) };
 }));
 
-app.post("/api/amparo/consent", act(async ({ active }) => {
+app.post("/api/amparo/consent", act(async ({ active, passkey }) => {
+  const via = passkey && kolibri.passkeys[passkey] ? " with her passkey in the Kolibri app" : "";
   if (active) {
     const in90 = Math.floor(Date.now() / 1000) + 90 * 86400;
     const r = await submit(kp("patient"), invoke(dep.careWallet, "grant_consent", [bytes32(kp("agent").rawPublicKey()), i128(toUnits(1000)), u64(in90)]));
-    return { ok: true, text: "The patient granted the agent up to 1000.00 a month for 90 days.", link: explorer(r.hash) };
+    return { ok: true, text: `The patient authorized the agent${via}: up to 1000.00 a month for 90 days.`, link: explorer(r.hash) };
   }
   const r = await submit(kp("patient"), invoke(dep.careWallet, "revoke_consent", []));
-  return { ok: true, text: "The patient revoked the agent's consent. It stops at once.", link: explorer(r.hash) };
+  return { ok: true, text: `The patient revoked the agent's consent${via}. It stops at once.`, link: explorer(r.hash) };
 }));
 
 app.post("/api/zelo/report", act(async () => {
@@ -365,6 +371,67 @@ app.post("/api/zelo/report", act(async () => {
     return { ok: false, refused: "chain", text: `The report for ${period} is already anchored, and anchors cannot be rewritten.` };
   }
 }));
+
+// ---- Kolibri, simulated ----
+// Kolibri (kolibrilabs.com.br) is the care app this demo plugs into: Kolibri ID (passkey
+// accounts), the Cofre (the patient's document vault, opened only by permission), a Pix
+// wallet and panels for foundations. None of that private code is here. These endpoints
+// stand in for it with fictitious people, so the screens show where each contract call
+// would sit inside the app. Everything on chain is real; everything "Kolibri" is simulated.
+const KOLIBRI_FILE = new URL("../.kolibri-sim.json", import.meta.url);
+const kolibri = { cofre: [], passkeys: {}, ...load(KOLIBRI_FILE, {}) };
+const saveCofre = () => save(KOLIBRI_FILE, kolibri);
+function cofreDoc() {
+  const issued = new Date().toISOString().slice(0, 10);
+  const body = {
+    kind: "prescription", patient: "@amparo", prescriber: "Dr. Helena Prado (fictitious), verified in Kolibri",
+    items: ["Losartan 50 mg, 1 tablet a day, continuous use", "Follow-up consultation in 30 days"],
+    issued, validDays: 30, nonce: randomBytes(4).toString("hex"),
+  };
+  const doc = { title: `Prescription, ${issued}`, issuedBy: "Dr. Helena Prado", body, hash: hex(sha256(JSON.stringify(body))) };
+  kolibri.cofre.unshift(doc); kolibri.cofre = kolibri.cofre.slice(0, 6);
+  return doc;
+}
+
+app.get("/api/kolibri", async (_req, res) => {
+  try {
+    const cofre = await Promise.all(kolibri.cofre.map(async (d) => {
+      const rx = await read(dep.careWallet, "prescription", [bytes32(Buffer.from(d.hash, "hex"))], viewer).catch(() => null);
+      return { title: d.title, issuedBy: d.issuedBy, hash: d.hash, onChain: !!rx, link: d.tx && explorer(d.tx) };
+    }));
+    const [instA, wallet] = await Promise.all([
+      read(dep.token, "balance", [addr(A.institutionA)], viewer),
+      read(dep.token, "balance", [addr(dep.careWallet)], viewer),
+    ]);
+    res.json({
+      patient: { kolibriId: "@amparo", name: "Amparo (fictitious)", passkeys: Object.keys(kolibri.passkeys).length },
+      cofre,
+      foundation: { name: "Institution A", kolibriId: "@institution-a", balance: usd(instA) },
+      careWallet: usd(wallet),
+    });
+  } catch (e) { res.status(500).json({ error: String(e?.message ?? e) }); }
+});
+
+// The Kolibri app registers the patient's passkey on her Kolibri ID. Simulated: we keep the
+// credential id the browser created; the real app verifies the WebAuthn signature server side.
+app.post("/api/kolibri/passkey", (req, res) => {
+  const id = String(req.body?.credentialId ?? "").slice(0, 200);
+  if (!id) return res.status(400).json({ ok: false, error: "no credential" });
+  kolibri.passkeys[id] = { at: new Date().toISOString() }; saveCofre();
+  res.json({ ok: true });
+});
+
+// A donor gives from the Kolibri wallet: the app pays the Pix itself, so there is no QR to scan.
+app.post("/api/kolibri/give", async (req, res) => {
+  try {
+    const handle = String(req.body?.handle ?? "@lucas").trim().slice(0, 24);
+    const brl = Number(req.body?.brl ?? 110);
+    if (!(brl >= 30)) return res.status(400).json({ error: "At least R$ 30 (the minimum gift is US$ 5)." });
+    const job = await createPixJob(handle, brl, instTo(req.body?.to));
+    await fetch(`${ANCHOR}/pay/${encodeURIComponent(job.id)}/simulate`, { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    res.json(job);
+  } catch (e) { res.status(500).json({ error: String(e?.message ?? e) }); }
+});
 
 app.use(express.static(fileURLToPath(new URL("../panel/", import.meta.url))));
 

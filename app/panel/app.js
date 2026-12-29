@@ -132,6 +132,7 @@ async function refresh() {
     renderCare(d.care);
     renderFeed(d.feed);
     renderContracts(d.contracts);
+    if (typeof kRefresh === "function") kRefresh();
   } catch (e) {
     $("err").hidden = false;
     $("err").textContent = `Could not read the chain: ${e.message}`;

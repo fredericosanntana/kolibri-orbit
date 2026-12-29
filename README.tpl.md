@@ -84,6 +84,20 @@ npm run demo      # optional: the same story as a script, Zelo then Amparo (~4 m
 
 Stellar RPC keeps contract events for about 7 days, so the activity feed of the deployment above empties after that (balances, splits and reports stay readable). Run `npm run deploy && npm run demo` for a fresh one. If `cargo` asks for `stellar-cli`, install it or set `STELLAR_CLI_VERSION=30.1.0`. Behind an HTTP proxy, run Node with `NODE_USE_ENV_PROXY=1` and `NO_PROXY=localhost,127.0.0.1`.
 
+## Kolibri integration (simulated in this repo)
+
+Kolibri Orbit is built to sit inside **Kolibri** ([kolibrilabs.com.br](https://kolibrilabs.com.br)), a care app already live in Brazil for patients, doctors, care associations and foundations. Kolibri's code is private, so this repo does not include it. Instead, the panel has four **simulated Kolibri app screens** (section "Inside Kolibri") that show where each contract call would sit, and `services/panel.mjs` has a small stand-in for the Kolibri side (`/api/kolibri/*`). Every button on those screens still sends a real testnet transaction.
+
+| In Kolibri today | Its role in Orbit | In this demo |
+|---|---|---|
+| **Kolibri ID** (passkey accounts) | Holds each donor's Zelo voting key and the patient's consent | Real WebAuthn passkey in your browser; keeping and checking the credential is simulated, and the patient's testnet key signs on chain |
+| **Cofre** (patient vault, opened by permission) | Keeps the signed prescription. Only its SHA-256 fingerprint goes to the care wallet | Simulated Cofre on the demo server. The fingerprint on chain matches the stored document, and the screen checks it with the `prescription` view |
+| **Pix wallet** | Donors give from their balance, with no QR and no crypto wallet; in production this is the anchor leg (Pix → dollar to the inbox) | Simulated balance. The Pix goes through our simulated anchor, then the inbox and the fund on testnet |
+| **Doctor module** | A verified doctor signs the prescription into the patient's Cofre | Fictitious doctor; her testnet key is the verified prescriber |
+| **Foundation panel** | Sees what it received from Zelo, funds care wallets, and publishes the monthly report (totals only, groups under 10 never shown) | Buttons call `token.transfer` and `zelo.anchor_report` with Institution A's key |
+
+**How the real link works.** The Kolibri backend keeps a custodial or passkey-controlled Stellar key per user behind their Kolibri ID. It calls `inbox.flush` after a Pix lands, `zelo.vote` when a donor votes, `care_wallet.add_prescription` when a doctor signs into the Cofre, and `care_wallet.grant_consent` / `revoke_consent` from the patient's screen. Kolibri's x402 checkout for partner pharmacies is the shop side. The contracts here don't change for that. Only the keys move from demo files to Kolibri.
+
 ## What is real and what is simulated
 
 Real, on testnet: all four contracts and every rule above, the vote count, the inbox, the x402 payments (`@x402/express`, `@x402/fetch`, `@x402/stellar`, exact scheme, fee sponsored), the custom-account authorization, the events and the panel.
@@ -94,6 +108,7 @@ Simulated, on purpose:
 - **The dollar.** A test asset called `USDC` issued by our own testnet account, not Circle's USDC. The anchor converts at a fixed rate with no fee.
 - **The facilitator.** Each shop runs an x402 facilitator in process.
 - **The shops, institutions and people.** Fictitious.
+- **Kolibri.** The four app screens and `/api/kolibri/*` stand in for the private Kolibri app (see above).
 - **The prescription.** The prescriber is a testnet key the institution marks as verified; the hash stands for a digitally signed prescription kept off chain (for example ICP-Brasil), checked before registration.
 - **Admin.** One key lists institutions in the demo; in production that is a multisig.
 

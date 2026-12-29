@@ -4,3 +4,4 @@ node_modules/
 *.secret.json
 .secrets.testnet.json
 .secrets.pix-supporters.json
+.kolibri-sim.json

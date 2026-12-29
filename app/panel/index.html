@@ -45,16 +45,66 @@
   <section class="sec guide">
     <div class="sec-head"><p class="eyebrow">Try it in 4 steps</p><h2>Money comes in by Pix, and goes out as care</h2></div>
     <ol class="steps">
-      <li><a href="#zelo"><b>1</b><span><strong>Give by Pix.</strong> Type a name and press "Create Pix", then "Simulate: Pix paid". The gift is split among the three institutions right away, and you earn Zelos.</span></a></li>
-      <li><a href="#vote"><b>2</b><span><strong>Vote.</strong> Each Zelo is one vote. Pick the institution that should get more. When time is up, press "Close round" and the new split starts.</span></a></li>
-      <li><a href="#amparo"><b>3</b><span><strong>Pay for care.</strong> Fund the patient's care wallet, register a prescription, and press "Agent buys". An AI agent pays the pharmacy.</span></a></li>
+      <li><a href="#kolibri"><b>1</b><span><strong>Give.</strong> In the donor's Kolibri wallet, press "Give with Pix". The gift is split among three institutions at once, and the donor earns Zelos to vote with (under the hood: vote and close the round).</span></a></li>
+      <li><a href="#kolibri"><b>2</b><span><strong>Prescribe and allow.</strong> The doctor signs a prescription into the patient's Cofre. The patient allows the care agent with her passkey.</span></a></li>
+      <li><a href="#amparo"><b>3</b><span><strong>Pay for care.</strong> The foundation funds the patient's care wallet. Under the hood, press "Agent buys": an AI agent pays the pharmacy over x402.</span></a></li>
       <li><a href="#amparo"><b>4</b><span><strong>Break a rule.</strong> Press "Try anyway" on a red item. The wallet itself refuses: no prescription, over the cap, or a shop not on the list.</span></a></li>
     </ol>
   </section>
 
+  <!-- KOLIBRI (simulated app screens) -->
+  <section class="sec" id="kolibri">
+    <div class="sec-head"><p class="eyebrow">Inside Kolibri · simulated app screens</p><h2>Where people meet it: the Kolibri care app</h2></div>
+    <p class="s klead">Kolibri is a live care app in Brazil: Kolibri ID with passkeys, a Cofre that keeps the patient's documents and opens them only by permission, a Pix wallet, and modules for doctors and foundations. These four screens are a <b>simulation</b> of where Zelo and Amparo sit inside it, with fictitious people. Every button below is still a real Stellar testnet transaction.</p>
+    <div class="kphones">
+      <div class="kphone">
+        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri</span><em>Donor</em></div>
+        <p class="kid">@lucas · Kolibri wallet</p>
+        <div class="kcard"><p class="kk">Wallet balance</p><p class="kv">R$ 1,250.00</p><p class="kn">simulated</p></div>
+        <div class="kcard"><p class="kk">Give to care</p>
+          <div class="chips" id="kAmt"><button type="button" data-v="55">R$ 55</button><button type="button" data-v="110" class="on">R$ 110</button><button type="button" data-v="275">R$ 275</button></div>
+          <button class="btn primary kbtn" id="kGive" type="button">Give with Pix</button>
+          <p class="kn">The app pays the Pix for you. No QR, no crypto wallet.</p>
+        </div>
+        <p class="kres" id="kGiveMsg"></p>
+      </div>
+      <div class="kphone">
+        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri Médico</span><em>Doctor</em></div>
+        <p class="kid">Dr. Helena Prado · verified</p>
+        <div class="kcard"><p class="kk">Patient</p><p class="kv sm">@amparo</p><p class="kn">shared her Cofre with you</p></div>
+        <div class="kcard"><p class="kk">New prescription</p><p class="kn">Losartan 50 mg, continuous use · follow-up in 30 days</p>
+          <button class="btn primary kbtn" data-kact="prescription" type="button">Sign and send to her Cofre</button>
+          <p class="kn">The document goes to her Cofre. Only its fingerprint goes on chain.</p>
+        </div>
+        <p class="kres" id="kDocMsg"></p>
+      </div>
+      <div class="kphone">
+        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri</span><em>Patient</em></div>
+        <p class="kid">@amparo · Kolibri ID</p>
+        <div class="kcard"><p class="kk">Care wallet</p><p class="kv" id="kWalletBal">–</p><p class="kn">paid by Institution A, spent only by the rules</p></div>
+        <div class="kcard"><p class="kk">Care agent</p><p class="kv sm" id="kAgent">–</p>
+          <button class="btn primary kbtn" id="kConsentBtn" type="button">–</button>
+        </div>
+        <div class="kcard"><p class="kk">Cofre</p><div id="kCofre" class="kcofre"></div></div>
+        <p class="kres" id="kPatMsg"></p>
+      </div>
+      <div class="kphone">
+        <div class="kbar"><img src="brand/pulso-beija-flor.png" alt=""><span>Kolibri Fundação</span><em>Foundation</em></div>
+        <p class="kid">@institution-a · foundation panel</p>
+        <div class="kcard"><p class="kk">Received from Zelo</p><p class="kv" id="kFound">–</p><p class="kn">straight from donors, the fund never held it</p></div>
+        <div class="kcard"><p class="kk">Amparo program</p>
+          <button class="btn primary kbtn" data-kact="fund" type="button">Fund @amparo's care wallet</button>
+          <button class="btn kbtn" data-kact="report" type="button">Publish this month's report</button>
+          <p class="kn">Totals only. Groups under 10 people are never shown.</p>
+        </div>
+        <p class="kres" id="kFoundMsg"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- ZELO -->
   <section class="sec" id="zelo">
-    <div class="sec-head"><p class="eyebrow">Zelo · money in</p><h2>Who receives, and why</h2></div>
+    <div class="sec-head"><p class="eyebrow">Under the hood · Zelo · money in</p><h2>Who receives, and why</h2></div>
     <div class="grid g3">
       <div class="card">
         <p class="eyebrow">Split now</p>
@@ -91,7 +141,7 @@
   <section class="health" id="amparo">
     <img class="bird" src="brand/pulso-beija-flor.png" alt="" aria-hidden="true">
     <div>
-      <p class="eyebrow">Amparo · money out</p>
+      <p class="eyebrow">Under the hood · Amparo · money out</p>
       <h2>Care paid by an agent, inside the rules</h2>
       <p class="lead">Institution A puts money in a care wallet for one patient. An AI agent buys medicine for her, but the wallet itself only pays what the prescription allows, within the monthly cap and while the patient agrees. Anything else is refused by the network.</p>
     </div>
@@ -157,5 +207,6 @@
   <footer class="rodape"><span>Kolibri Labs · Stellar Hacks: Full Orbit</span><a href="https://github.com/fredericosanntana/kolibri-orbit" target="_blank" rel="noopener">Source code</a></footer>
 </main>
 <script src="app.js"></script>
+<script src="kolibri.js"></script>
 </body>
 </html>

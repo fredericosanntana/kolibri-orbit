@@ -260,3 +260,28 @@
 .pulso .guide .steps strong { display:block; margin-bottom:2px; }
 @media (max-width:900px){ .pulso .guide .steps { grid-template-columns:1fr 1fr; } }
 @media (max-width:560px){ .pulso .guide .steps { grid-template-columns:1fr; } }
+
+/* Kolibri simulated app screens */
+.pulso .klead { max-width: 880px; margin: -6px 0 18px; font-size: 15px; line-height: 1.55; }
+.pulso .kphones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+.pulso .kphone { background: #fff; border: 7px solid #0d2b1d; border-radius: 30px; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 14px 30px rgba(13,43,29,.12); min-height: 520px; }
+.pulso .kbar { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #0f5132; }
+.pulso .kbar img { width: 22px; height: 22px; object-fit: contain; filter: brightness(0) saturate(100%) invert(22%) sepia(43%) saturate(900%) hue-rotate(110deg); }
+.pulso .kbar em { margin-left: auto; font-style: normal; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #14b864; }
+.pulso .kid { margin: 0; font-size: 13px; color: #4a5d53; }
+.pulso .kcard { background: #f2f6f3; border-radius: 16px; padding: 12px; display: grid; gap: 6px; }
+.pulso .kk { margin: 0; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #4a5d53; }
+.pulso .kv { margin: 0; font: 600 24px "JetBrains Mono", monospace; color: #0d2b1d; }
+.pulso .kv.sm { font-size: 15px; font-family: Inter, sans-serif; }
+.pulso .kn { margin: 0; font-size: 12px; line-height: 1.45; color: #5c6e64; }
+.pulso .kbtn { width: 100%; justify-content: center; font-size: 13px; padding: 10px 12px; }
+.pulso .chips { display: flex; gap: 6px; }
+.pulso .chips button { flex: 1; border: 1px solid #cfe0d5; background: #fff; border-radius: 999px; padding: 6px 0; font: 600 12px Inter, sans-serif; cursor: pointer; }
+.pulso .chips button.on { background: #0f5132; color: #fff; border-color: #0f5132; }
+.pulso .kres { margin: 0; font-size: 12.5px; line-height: 1.45; color: #0f5132; min-height: 18px; }
+.pulso .kres.bad { color: #b42318; }
+.pulso .kcofre { display: grid; gap: 6px; }
+.pulso .kdoc { display: grid; font-size: 12px; line-height: 1.4; background: #fff; border-radius: 10px; padding: 8px; }
+.pulso .kdoc b { font-size: 12.5px; }
+@media (max-width: 1100px) { .pulso .kphones { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 600px) { .pulso .kphones { grid-template-columns: 1fr; } }
