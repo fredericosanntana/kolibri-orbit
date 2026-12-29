@@ -25,6 +25,15 @@ Patient associations and care foundations in Brazil raise small donations and sp
 
 And most Brazilian donors pay by **Pix**, not with a crypto wallet. AI agents could do the routine part (refill the monthly medicine, book the follow-up), but nobody should give an agent a funded account with no limits.
 
+## Who it is for
+
+- **Care institutions** (patient associations and foundations): they get donations without running a fund, a monthly report that can be checked, and a way to pay for a patient's care without approving every purchase by hand.
+- **Donors** who give small amounts by Pix: no wallet, no seed phrase, a receipt they can check, and a vote on who gets more.
+- **Patients in continuous care** and their families: the monthly medicine and the follow-up get paid on time, by an agent that can only spend inside rules they agreed to and can revoke.
+- **Doctors and pharmacies:** the prescription is checked by the wallet before money moves, and a partner pharmacy is paid in seconds over x402.
+
+**Why it can reach them.** Distribution is the hard part of a donation or care product. Kolibri already serves these people today: patients with their Kolibri ID and Cofre, doctors, associations and foundations, with Pix in and out. Orbit adds two flows to an app they already use, not a new crypto app.
+
 ## What we built
 
 ### Zelo: money in (`contracts/zelo`, `contracts/inbox`)
@@ -123,6 +132,8 @@ Simulated, on purpose:
 ## From hackathon to product
 
 Kolibri Labs already runs a health app in Brazil for patients, associations, foundations and professionals, with Pix in and out through a licensed partner. What is left to switch this on for real is not code: a Pix anchor partner on Stellar that can deliver to a contract, KYB, and the legal steps for a nonprofit fund. Until then the same app can take Pix straight to an institution's own key and anchor the receipt here.
+
+Path to a pilot: first, Zelo with Pix donations for institutions already on Kolibri (money in, vote, reports). Then Amparo for a small group of patients in continuous care, with partner pharmacies on x402. Each step uses the contracts in this repo unchanged.
 
 ## Design notes
 
