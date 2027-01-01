@@ -433,6 +433,8 @@ app.post("/api/kolibri/give", async (req, res) => {
   } catch (e) { res.status(500).json({ error: String(e?.message ?? e) }); }
 });
 
+// The guided story is the home page; keep the old address working.
+app.get("/story.html", (req, res) => res.redirect(301, "/" + (req.url.includes("?") ? req.url.slice(req.url.indexOf("?")) : "")));
 app.use(express.static(fileURLToPath(new URL("../panel/", import.meta.url))));
 
 // Start the three shops of the demo (same software; the third was never approved).

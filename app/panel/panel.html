@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kolibri Orbit · Zelo + Amparo</title>
+<link rel="stylesheet" href="pulso.css">
+</head>
+<body class="pulso">
+<header class="band">
+  <img class="bird" src="brand/pulso-beija-flor.png" alt="" aria-hidden="true">
+  <div class="wrap">
+    <div class="topline">
+      <img src="brand/pulso-kolibri-labs.png" alt="Kolibri Labs">
+      <span class="pill-glass"><span class="dot"></span><span id="live">Live on Stellar testnet</span></span>
+    </div>
+    <div class="title-row">
+      <div>
+        <p class="eyebrow" style="color:rgba(255,255,255,.75)">Kolibri Orbit</p>
+        <h1>Zelo + Amparo</h1>
+        <p>Pix gifts split by a vote the contract counts. Care paid by a software agent, only inside the patient's consent.</p>
+      </div>
+    </div>
+    <div class="head-kpis">
+      <div class="glass main">
+        <p class="eyebrow">Given to care institutions</p>
+        <p class="v" id="kGiven">–</p>
+        <p class="s"><span id="kGifts">–</span> gifts from <span id="kSupp">–</span> supporters, straight to the institutions</p>
+      </div>
+      <div class="glass"><p class="eyebrow">Held by the fund</p><p class="v" id="kHeld">–</p><p class="s">never holds money</p></div>
+      <div class="glass"><p class="eyebrow">Voting round</p><p class="v" id="kRound">–</p><p class="s" id="kRoundS">–</p></div>
+      <div class="glass"><p class="eyebrow">Care paid this month</p><p class="v" id="kCare">–</p><p class="s">by the agent, inside the rules</p></div>
+      <div class="glass"><p class="eyebrow">Care wallet balance</p><p class="v" id="kWallet">–</p><p class="s">Amparo, patient #1</p></div>
+      <div class="glass"><p class="eyebrow">Agent consent</p><p class="v" id="kConsent">–</p><p class="s" id="kConsentS">–</p></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <p id="err" class="empty" hidden></p>
+
+  <!-- GUIDE -->
+  <section class="sec guide">
+    <div class="sec-head"><p class="eyebrow">Try it in 4 steps</p><h2>Money comes in by Pix, and goes out as care</h2></div>
+    <ol class="steps">
+      <li><a href="#kolibri"><b>1</b><span><strong>Give.</strong> In the donor's Kolibri wallet, press "Give with Pix". The gift is split among three institutions at once, and the donor earns Zelos to vote with (under the hood: vote and close the round).</span></a></li>
+      <li><a href="#kolibri"><b>2</b><span><strong>Prescribe and allow.</strong> The doctor signs a prescription into the patient's Cofre. The patient allows the care agent with her passkey.</span></a></li>
+      <li><a href="#amparo"><b>3</b><span><strong>Pay for care.</strong> The foundation funds the patient's care wallet. Under the hood, press "Agent buys": the care agent pays the pharmacy over x402.</span></a></li>
+      <li><a href="#amparo"><b>4</b><span><strong>Break a rule.</strong> Press "Try anyway" on a red item. The wallet itself refuses: no prescription, over the cap, or a shop not on the list.</span></a></li>
+    </ol>
+  </section>
+
+  <!-- KOLIBRI (simulated app screens) -->
+  <section class="sec" id="kolibri">
+    <div class="sec-head"><p class="eyebrow">Inside Kolibri · simulated app screens</p><h2>Where people meet it: the Kolibri care app</h2></div>
+    <p class="s klead">Kolibri is a live care app in Brazil: Kolibri ID with passkeys, a Cofre that keeps the patient's documents and opens them only by permission, a Pix wallet, and modules for doctors and foundations. These four screens are a <b>simulation</b> of where Zelo and Amparo sit inside it, with fictitious people. Every button below is still a real Stellar testnet transaction.</p>
+    <div class="kphones">
+      <div class="kphone">
+        <div class="ktop">
+          <div class="kbar"><img src="brand/carteira-icon-192.png" alt=""><span>Kolibri</span><em>Donor</em></div>
+          <p class="kid">Balance in reais</p><p class="kv">R$ 1,250.00</p><p class="kn">@lucas · simulated balance</p>
+        </div>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">Give to care</p>
+            <div class="chips" id="kAmt"><button type="button" data-v="55">R$ 55</button><button type="button" data-v="110" class="on">R$ 110</button><button type="button" data-v="275">R$ 275</button></div>
+            <button class="kbtn primary" id="kGive" type="button">Give with Pix</button>
+            <p class="kn">The app pays the Pix for you. No QR, no crypto wallet.</p>
+          </div>
+          <p class="kres" id="kGiveMsg"></p>
+        </div>
+      </div>
+      <div class="kphone">
+        <div class="ktop">
+          <div class="kbar"><img src="brand/medico-icon-192.png" alt=""><span>Kolibri Médico</span><em>Doctor</em></div>
+          <p class="kid">Patient</p><p class="kv">@amparo</p><p class="kn">shared her Cofre with Dr. Helena Prado</p>
+        </div>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">New prescription</p><p class="kv sm">Losartan 50 mg</p><p class="kn">1 tablet a day, continuous use · follow-up in 30 days</p>
+            <button class="kbtn primary" data-kact="prescription" type="button">Sign into her Cofre</button>
+            <p class="kn">The document goes to her Cofre. Only its fingerprint goes on chain.</p>
+          </div>
+          <p class="kres" id="kDocMsg"></p>
+        </div>
+      </div>
+      <div class="kphone">
+        <div class="ktop">
+          <div class="kbar"><img src="brand/icon-192.png" alt=""><span>Kolibri</span><em>Patient</em></div>
+          <p class="kid">Care wallet</p><p class="kv" id="kWalletBal">–</p><p class="kn">@amparo · paid by Institution A</p>
+        </div>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">Care agent</p><p class="kv sm" id="kAgent">–</p>
+            <button class="kbtn primary" id="kConsentBtn" type="button">–</button>
+          </div>
+          <div class="kcard"><p class="kk">Cofre</p><div id="kCofre" class="kcofre"></div></div>
+          <p class="kres" id="kPatMsg"></p>
+        </div>
+      </div>
+      <div class="kphone">
+        <div class="ktop">
+          <div class="kbar"><img src="brand/fundacao-icon-192.png" alt=""><span>Kolibri Fundação</span><em>Foundation</em></div>
+          <p class="kid">Received from Zelo</p><p class="kv" id="kFound">–</p><p class="kn">@institution-a · the fund never held it</p>
+        </div>
+        <div class="kbody">
+          <div class="kcard"><p class="kk">Amparo program</p>
+            <button class="kbtn primary" data-kact="fund" type="button">Fund the care wallet</button>
+            <button class="kbtn" data-kact="report" type="button">Publish the report</button>
+            <p class="kn">Totals only. Groups under 10 people are never shown.</p>
+          </div>
+          <p class="kres" id="kFoundMsg"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ZELO -->
+  <section class="sec" id="zelo">
+    <div class="sec-head"><p class="eyebrow">Under the hood · Zelo · money in</p><h2>Who receives, and why</h2></div>
+    <div class="grid g3">
+      <div class="card">
+        <p class="eyebrow">Split now</p>
+        <p class="card-title">Half equal, half by vote</p>
+        <div class="funnel" id="split"></div>
+        <p class="s" id="rule">–</p>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow">Give by Pix</p>
+        <p class="card-title">No wallet needed</p>
+        <p class="s">Pay a Pix (simulated here). It reaches the fund as dollars and is split among the institutions at once. You earn Zelos to vote.</p>
+        <form id="pixForm" class="form">
+          <input name="name" placeholder="First name" required maxlength="24">
+          <div class="row2"><input name="brl" type="number" min="30" step="1" value="55" required><span class="mono">R$</span></div>
+          <select name="to"><option value="">Community decides</option><option value="institutionA">Only Institution A</option><option value="institutionB">Only Institution B</option><option value="institutionC">Only Institution C</option></select>
+          <button class="btn primary">Create Pix</button>
+        </form>
+        <div id="pixOut"></div>
+      </div>
+
+      <div class="card">
+        <p class="eyebrow" id="vote">Voting round <span id="roundNo"></span></p>
+        <p class="card-title" id="roundTitle">–</p>
+        <p class="s">Each Zelo is one vote (Zelos are not money). Choose who should get more next round. When time runs out, anyone can close the round.</p>
+        <div id="people" class="people"></div>
+        <button class="btn" id="closeRound" type="button">Close round</button>
+        <p class="result" id="voteMsg"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- AMPARO -->
+  <section class="health" id="amparo">
+    <img class="bird" src="brand/pulso-beija-flor.png" alt="" aria-hidden="true">
+    <div>
+      <p class="eyebrow">Under the hood · Amparo · money out</p>
+      <h2>Care paid by an agent, inside the rules</h2>
+      <p class="lead">Institution A puts money in a care wallet for one patient. A software agent buys medicine for her, but the wallet itself only pays what the prescription allows, within the monthly cap and while the patient agrees. Anything else is refused by the network.</p>
+    </div>
+
+    <div class="grid g3 actions">
+      <div class="card act">
+        <p class="k">Institution</p>
+        <p class="s">Move money it received into the care wallet.</p>
+        <button class="btn primary" data-act="fund">Fund the wallet (up to 50.00)</button>
+      </div>
+      <div class="card act">
+        <p class="k">Doctor</p>
+        <p class="s">Registers a prescription: up to 60.00, valid for 30 days.</p>
+        <button class="btn primary" data-act="prescription">Register a prescription</button>
+      </div>
+      <div class="card act">
+        <p class="k">Patient</p>
+        <p class="s">Gives or takes back the agent's permission to spend.</p>
+        <button class="btn primary" data-act="consent" id="consentBtn">–</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="k">The agent's shopping list</p>
+      <p class="s">Green items follow the rules: the agent buys and pays the shop. Red items break a rule: press "Try anyway" and watch the network refuse.</p>
+      <div id="catalog" class="catalog"></div>
+    </div>
+
+    <div class="grid g2">
+      <div class="card">
+        <p class="k">Approved payees</p>
+        <div id="payees" class="stmt"></div>
+      </div>
+      <div class="card">
+        <p class="k">Outside the rules</p>
+        <p class="s">An urgent exam at a lab not on the list can still be paid if 2 of 3 approvers sign. It is published as an exception.</p>
+        <button class="btn primary" data-act="exception">Pay an exception with 2 approvers</button>
+        <p class="s" style="margin-top:10px">Each month the institution publishes a fingerprint of its report (totals only), so anyone can check it later.</p>
+        <button class="btn" data-act="report">Anchor this month's report</button>
+      </div>
+    </div>
+    <p class="note" id="actMsg">Every button is a real transaction on Stellar testnet.</p>
+  </section>
+
+  <!-- ACTIVITY -->
+  <section class="sec">
+    <div class="sec-head"><p class="eyebrow">On chain</p><h2>Everything that happened</h2></div>
+    <div class="card"><div class="stmt feed" id="feed"></div></div>
+  </section>
+
+  <section class="model">
+    <p class="eyebrow">How it fits</p>
+    <h2>Pix in, care out, <span>nobody holds the pool.</span></h2>
+    <p>Pix → anchor → inbox → Zelo fund (split by the vote) → institutions → care wallet → agent pays over x402. The fund forwards every gift in the same transaction; the inbox can only forward to the fund; the care wallet can only pay approved payees under the rules, or with 2 of 3 approvers.</p>
+  </section>
+
+  <section class="sec">
+    <div class="sec-head"><p class="eyebrow">Contracts</p><h2>Check it yourself</h2></div>
+    <div class="grid g2" id="contracts"></div>
+  </section>
+
+  <p class="method"><b>Method.</b> Read live from Stellar testnet: contract views and events, no database. Amounts in a test dollar (7 decimals). Pix is simulated by our own anchor (a "paid" button replaces the bank). Institutions, shops and people are fictitious. No patient data on chain: prescriptions and reports are hashes.</p>
+  <footer class="rodape"><span>Kolibri Labs · Stellar Hacks: Full Orbit</span><a href="https://github.com/fredericosanntana/kolibri-orbit" target="_blank" rel="noopener">Source code</a></footer>
+</main>
+<script src="app.js"></script>
+<script src="kolibri.js"></script>
+</body>
+</html>
