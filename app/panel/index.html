@@ -15,7 +15,9 @@ body{font-family:Inter,system-ui,sans-serif;background:#0D3B25;color:#0D3B25;-we
 .chain .live{border-top:1px solid #1F5A3B;padding-top:14px;display:grid;gap:8px}.chain .kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#BCC8BA}.chain .kv b{font:600 13.5px "JetBrains Mono",monospace;color:#E8EDE7}
 .chain .lasttx{margin-top:14px;border-top:1px solid #1F5A3B;padding-top:14px;font-size:13.5px;color:#BCC8BA}.chain .lasttx a{color:#3BAF6A;font:600 13px "JetBrains Mono",monospace}
 .chain .cid{font:500 11.5px "JetBrains Mono",monospace;color:#7FA58D}.chain .cid a{color:#7FA58D}
-@media (max-width:1180px){.stage{grid-template-columns:1fr;justify-items:center;padding-top:150px}.intro .cols{display:none}}
+.chain summary{cursor:pointer;list-style:none}.chain summary::after{content:' ▾'}
+@media (max-width:1180px){.stage{grid-template-columns:1fr;justify-items:center;gap:20px;padding:20px 12px 40px}.intro{position:static;padding:18px 16px 0;font-size:14px}.intro .cols,.rail,.side .note,.side .eb{display:none}.side{text-align:center}.side h1{font-size:32px}.side p{font-size:16px;margin-bottom:14px}.nav{justify-content:center}.chain{width:100%;max-width:390px;padding:16px 20px}.chain .eb{margin:0}}
+@media (max-width:420px){.phone{transform:scale(.9);transform-origin:top center;margin-bottom:-84px}}
 body.rec .intro,body.rec .chain{display:none}
 .side{color:#E8EDE7}.side .eb{font:500 13px "JetBrains Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:#3BAF6A;margin:0 0 14px}
 .side h1{font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1.04;margin:0 0 16px}.side p{color:#BCC8BA;font-size:17px;line-height:1.5;margin:0 0 22px}
@@ -71,7 +73,7 @@ body.rec{background:#E6ECE6}body.rec .stage{display:block;padding:0}body.rec .si
 .note2{font-size:13px;color:#4A5A50;text-align:center;margin:8px 0 0}
 </style></head>
 <body>
-<div class="intro"><b>Kolibri Orbit</b> · donors give by Pix, the community votes on the split (<b>Zelo</b>), and a foundation funds a patient's care wallet that only pays for prescribed care (<b>Amparo</b>).<div class="cols"><span>← what happens</span><span>the Kolibri app (simulated)</span><span>what Stellar checks, live →</span></div></div>
+<div class="intro"><b>Kolibri Orbit</b> · people give by Pix and vote where it goes (<b>Zelo</b>). A foundation then pays for a patient's medicine through a wallet that follows the prescription (<b>Amparo</b>).<div class="cols"><span>← what happens</span><span>the Kolibri app (simulated)</span><span>what Stellar checks →</span></div></div>
 <div class="stage">
   <div class="side">
     <p class="eb">Kolibri Orbit · guided story</p>

@@ -32,7 +32,7 @@ const mark = (k) => { window.STORY[k] = performance.now(); };
 
 const SCREENS = {
   refused: {
-    t: "Break a rule", x: "The care agent tries to buy from a pharmacy the foundation never approved, and skips its own check. The care wallet itself refuses, on chain.",
+    t: "Break a rule", x: "The agent tries to pay a pharmacy that was never approved. The wallet says no.",
     html: (S) => head("icon-192.png", "Kolibri", "Care agent", "Care wallet · @amparo", money(S.care.balance), "paid by Institution A · fictitious patient") + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Order</h3>
       <div class="row"><span class="tile">Rx</span><div class="t"><b>Metformin 850 mg, 60 tablets</b><span>Pharmacy not on the list</span></div><span class="v">9.00</span></div>
@@ -43,7 +43,7 @@ const SCREENS = {
       show("r", r.refused === "chain" ? "Refused by the wallet, on chain" : "Not paid", r.refused === "chain" ? "The care wallet's own check: this payee was never approved by the institution. No money moved." : (r.text || r.error)); },
   },
   donor: {
-    t: "1 · Give", x: "Lucas gives R$ 110 from his Kolibri balance by Pix. A simulated anchor turns it into test dollars; the inbox and the Zelo fund split it on chain.",
+    t: "1 · Give", x: "Lucas gives R$ 110 by Pix. It is split between 3 care institutions at once.",
     html: (S) => head("carteira-icon-192.png", "Kolibri", "Donor", "Balance in reais · @lucas", "R$ 1,250.00", "simulated Kolibri balance") + `
     <div class="body"><div class="card"><h3>Give to care · community decides</h3><p>Split between care institutions by the donors' vote.</p>
       <div class="chips" style="margin-top:14px"><b>R$ 55</b><b class="on">R$ 110</b><b>R$ 275</b></div>
@@ -57,7 +57,7 @@ const SCREENS = {
         if (String(j.status).startsWith("failed")) throw new Error(j.status); } },
   },
   vote: {
-    t: "2 · Vote", x: "Lucas points his Zelos at an institution. Zelos are a counter inside the contract, not money. Half the split is equal, half follows the votes.",
+    t: "2 · Vote", x: "Donors vote. The vote changes how the next gifts are split.",
     html: (S) => head("carteira-icon-192.png", "Kolibri", "Donor", "Zelos · voting power", (S.zelo.people.find((p) => p.name === "@lucas")?.zelos ?? 0).toLocaleString("en-US"), "cannot be sold or moved · round #" + S.zelo.round.number) + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Split now · half equal, half by vote</h3>
       ${S.zelo.institutions.map((i, k) => `<div class="row"><span class="tile">${"ABC"[k]}</span><div class="t"><b>${esc(i.name)}</b><div class="bar"><s style="width:${i.percent}%"></s></div></div><span class="v">${i.percent}%</span></div>`).join("")}
@@ -67,7 +67,7 @@ const SCREENS = {
       if (r.error) show("r", "Vote not counted", r.error, null); else show("r", "Vote counted by the contract", "When the round closes, anyone can close it and the contract sets the new split.", r.link); },
   },
   doctor: {
-    t: "3 · Prescribe", x: "A verified doctor signs the prescription into the patient's Cofre. Only its fingerprint, a ceiling and an expiry go on chain.",
+    t: "3 · Prescribe", x: "A doctor writes a prescription. Only a fingerprint of it goes on chain.",
     html: (S) => head("medico-icon-192.png", "Kolibri Médico", "Doctor", "Patient", "@amparo", "shared her Cofre with Dr. Helena Prado · fictitious") + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">New prescription</h3>
       <div class="row"><span class="tile">Rx</span><div class="t"><b>Losartan 50 mg</b><span>1 tablet a day · continuous use</span></div></div>
@@ -78,19 +78,19 @@ const SCREENS = {
       show("r", "In her Cofre. Fingerprint on chain.", `sha256 ${String(K.cofre?.[0]?.hash || "").slice(0, 16)}… · ceiling 60.00 · 30 days. No medical content on chain.`, r.link); },
   },
   patient: {
-    t: "4 · Allow", x: "The patient allows her care agent with a passkey in the Kolibri app, up to a monthly cap. She can revoke it at any time.",
+    t: "4 · Allow", x: "The patient allows a care agent to buy her medicine, with a monthly limit.",
     html: (S) => head("icon-192.png", "Kolibri", "Patient", "Care wallet", money(S.care.balance), "@amparo · paid by Institution A") + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Care agent</h3><h3 id="ag">${S.care.consent.active ? "Allowed" : "Not allowed"}</h3><p>A plain software client that buys her monthly medicine. It can only spend inside the wallet's rules.</p>
       <div class="checks" style="margin-top:12px"><div><i>✓</i>Only approved pharmacies and clinics</div><div><i>✓</i>Only what the prescription covers</div><div><i>✓</i>Up to 1,000.00 a month</div></div>
-      <button class="btn" id="act">Allow with passkey</button></div>
+      <button class="btn" id="act">Allow the care agent</button></div>
       <p class="wait" id="wait"></p>${result("r", "", "")}${recent(S, ["consent", "care"])}</div>${tabbar}`,
     before: async () => { await post("/api/amparo/consent", { active: false }).catch(() => {}); },
-    run: async () => { let pk = null; try { pk = await passkey(); } catch {} const r = await post("/api/amparo/consent", { active: true, passkey: pk });
+    run: async () => { const r = await post("/api/amparo/consent", { active: true });
       $("#ag").textContent = "Allowed · up to 1,000.00 a month"; $("#act").textContent = "Revoke"; $("#act").className = "btn dark";
-      show("r", "Allowed with her passkey", "Consent is on the care wallet for 90 days. One tap revokes it.", r.link); },
+      show("r", "Allowed", "Her consent is now on the care wallet. One tap revokes it.", r.link); },
   },
   foundation: {
-    t: "5 · Fund", x: "The foundation moves part of what it received from Zelo into the patient's care wallet.",
+    t: "5 · Fund", x: "The foundation puts money in the patient's care wallet.",
     html: (S) => head("fundacao-icon-192.png", "Kolibri Fundação", "Foundation", "Received from Zelo", money(S.care.institutionBalance), "@institution-a · the fund never held it") + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Amparo program</h3>
       <div class="row"><span class="tile">♥</span><div class="t"><b>Care wallet · @amparo</b><span>patient #1 · fictitious</span></div><span class="v" id="cw">${money(S.care.balance)}</span></div>
@@ -100,7 +100,7 @@ const SCREENS = {
       show("r", r.ok ? "50.00 in her care wallet" : "Not moved", r.ok ? "Only the care agent can spend it, and only inside the rules." : r.text, r.link); },
   },
   agent: {
-    t: "6 · Pay for care", x: "The care agent buys the monthly medicine over x402. The care wallet, a Soroban custom account, checks consent, prescription, pharmacy and caps before any money moves.",
+    t: "6 · Pay for care", x: "The agent buys the medicine. The wallet checks every rule before paying.",
     html: (S) => head("icon-192.png", "Kolibri", "Care agent", "Care wallet · @amparo", money(S.care.balance), "the wallet is the payer") + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Monthly refill · x402 checkout</h3>
       <div class="row"><span class="tile">Rx</span><div class="t"><b>Losartan 50 mg, 30 tablets</b><span>Pharmacy (approved)</span></div><span class="v">12.00</span></div>
@@ -112,7 +112,7 @@ const SCREENS = {
       show("r", r.ok ? "Paid over x402" : "Not paid", r.ok ? "12.00 from the care wallet to the pharmacy. The fee was sponsored." : (r.text || r.error), r.link); },
   },
   exception: {
-    t: "7 · Exception", x: "An urgent exam at a lab off the list can still be paid if 2 of 3 approvers sign. It is published as an exception.",
+    t: "7 · Exception", x: "Something urgent, outside the rules? Two approvers must sign, in public.",
     html: (S) => head("fundacao-icon-192.png", "Kolibri Fundação", "Foundation", "Outside the rules", "2 of 3", "approvers sign, publicly") + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Urgent exam · lab not on the list</h3>
       <div class="row"><span class="tile">Lab</span><div class="t"><b>Urgent exam</b><span>Lab (not approved)</span></div><span class="v">20.00</span></div>
@@ -122,7 +122,7 @@ const SCREENS = {
     run: async () => { const r = await post("/api/amparo/exception"); show("r", r.ok ? "Paid and published" : "Not paid", r.ok ? "Published as an exception event anyone can check." : (r.text || r.error), r.link); },
   },
   proof: {
-    t: "Public proof", x: "Every step above is a real testnet transaction with a public link.",
+    t: "Public proof", x: "Everything you just did is public and can be checked by anyone.",
     html: (S) => head("icon-192.png", "Kolibri", "Public report", "On chain", String(S.zelo.gifts + " gifts"), `${money(S.zelo.given)} given · fund holds ${money(S.zelo.fundBalance)}`) + `
     <div class="body"><div class="card"><h3 style="margin-bottom:10px">Everything that happened</h3>
       ${S.feed.slice(0, 7).map((f) => `<div class="row"><span class="tile">${esc(f.kind).slice(0, 3).toUpperCase()}</span><div class="t"><b style="font-size:13.5px">${esc(f.text)}</b></div>${f.link ? `<a class="tx" style="margin:0" href="${esc(f.link)}" target="_blank" rel="noopener">tx ↗</a>` : ""}</div>`).join("")}
@@ -145,11 +145,11 @@ const CH = {
 const CNAME = { zelo: "Zelo fund", inbox: "Pix inbox", careWallet: "Care wallet", token: "Test dollar" };
 function chain(S, k) {
   const c = CH[k]; if (!c) return;
-  $("#chain").innerHTML = `<p class="eb">On Stellar testnet</p><h2>${esc(c.c)}</h2><p class="fn">${esc(c.f)}</p>
-    <ul>${c.k.map((x) => `<li><i>✓</i><span>${esc(x)}</span></li>`).join("")}</ul>
+  $("#chain").innerHTML = `<details ${innerWidth > 1180 ? "open" : ""}><summary class="eb">See the proof on Stellar</summary><p class="fn">contract: ${esc(c.c)}</p>
+    <ul>${c.k.slice(0, 3).map((x) => `<li><i>✓</i><span>${esc(x)}</span></li>`).join("")}</ul>
     <div class="live">${c.live(S).map(([a, b]) => `<div class="kv"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div>
     <div class="lasttx" id="lasttx">Run this step on the phone to get its transaction link here.</div>
-    <p class="cid" style="margin:14px 0 0">${Object.entries(S.contracts || {}).map(([n, v]) => `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(CNAME[n] || n)} ${esc(String(v.id).slice(0, 4))}…${esc(String(v.id).slice(-4))}</a>`).join(" · ")}</p>`;
+    <p class="cid" style="margin:14px 0 0;${k === "proof" ? "" : "display:none"}">${Object.entries(S.contracts || {}).map(([n, v]) => `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(CNAME[n] || n)} ${esc(String(v.id).slice(0, 4))}…${esc(String(v.id).slice(-4))}</a>`).join(" · ")}</p></details>`;
 }
 const ORDER = ["donor", "vote", "doctor", "patient", "foundation", "agent", "refused", "exception", "proof"];
 

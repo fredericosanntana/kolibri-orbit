@@ -108,7 +108,7 @@ Kolibri Orbit is built to sit inside **Kolibri** ([kolibrilabs.com.br](https://k
 
 | In Kolibri today | Its role in Orbit | In this demo |
 |---|---|---|
-| **Kolibri ID** (passkey accounts) | Holds each donor's Zelo voting key and the patient's consent | Real WebAuthn passkey in your browser; keeping and checking the credential is simulated, and the patient's testnet key signs on chain |
+| **Kolibri ID** (passkey accounts) | Holds each donor's Zelo voting key and the patient's consent | Simulated: in the demo the patient allows the agent with one tap standing in for her Kolibri passkey; the patient's testnet key signs on chain |
 | **Cofre** (patient vault, opened by permission) | Keeps the signed prescription. Only its SHA-256 fingerprint goes to the care wallet | Simulated Cofre on the demo server. The fingerprint on chain matches the stored document, and the screen checks it with the `prescription` view |
 | **Pix wallet** | Donors give from their balance, with no QR and no crypto wallet; in production this is the anchor leg (Pix → dollar to the inbox) | Simulated balance. The Pix goes through our simulated anchor, then the inbox and the fund on testnet |
 | **Doctor module** | A verified doctor signs the prescription into the patient's Cofre | Fictitious doctor; her testnet key is the verified prescriber |
