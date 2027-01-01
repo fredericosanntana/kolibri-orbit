@@ -12,7 +12,7 @@ Pix ─▶ anchor ─▶ inbox ─▶ Zelo fund ──(split by the vote)──�
 
 [![CI](https://github.com/fredericosanntana/kolibri-orbit/actions/workflows/ci.yml/badge.svg)](https://github.com/fredericosanntana/kolibri-orbit/actions/workflows/ci.yml)
 
-**Live demo (Stellar testnet): https://orbit-195-200-2-56.sslip.io** (every button is a real testnet transaction; actions are rate limited per visitor).
+**Live demo (Stellar testnet): https://orbit-195-200-2-56.sslip.io** · guided story, one screen per step: https://orbit-195-200-2-56.sslip.io/story.html (every button is a real testnet transaction; actions are rate limited per visitor).
 
 ![Kolibri Orbit panel](docs/panel.png)
 
@@ -59,6 +59,7 @@ A Soroban **custom account** (`__check_auth`) that an institution funds for one 
 - `services/pharmacy.mjs`: a pharmacy or clinic protected by `@x402/express`, settled by an x402 facilitator that **sponsors the fee**.
 - `lib/agent.mjs`: the patient's agent, an x402 client whose **payer is the care wallet contract**. It asks the wallet (`would_allow`) before signing, but the contract is the real guard: the demo shows the chain refusing when the agent skips that check.
 - `services/anchor.mjs`: a **simulated** Pix on-ramp in the shape of a Stellar anchor (SEP-24 subset): it shows a Pix QR (valid BR Code format), and a "paid" button stands in for the bank.
+- `panel/story.html`: a guided story with one simulated Kolibri app screen per step (give, vote, prescribe, allow, fund, pay, break a rule, exception, proof); every button sends the same real testnet transaction as the panel.
 - `services/panel.mjs` + `panel/`: **the whole product in the browser, no terminal needed**, in the visual language of Kolibri's public Pulso page. Zelo: give by Pix (QR → paid → split, with links), vote with your Zelos, close the round. Amparo: fund the care wallet, register a prescription, let the agent buy over x402 (each item shows whether the wallet would allow it, and "Try anyway" lets you watch the chain refuse), grant or revoke consent, pay an exception with 2 approvers, anchor the monthly report. Every button is a real testnet transaction; everything shown is read from contract views and events, with no database.
 - `scripts/demo-council.mjs` + `contracts/divisor`: an earlier variant where a 2-of-3 council publishes the split with a waiting period, kept for comparison.
 

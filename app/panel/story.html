@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kolibri Orbit · guided story</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono.woff2) format("woff2");font-weight:100 900}
+*{box-sizing:border-box}html,body{margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:#0D3B25;color:#0D3B25;-webkit-font-smoothing:antialiased}
+.stage{min-height:100vh;display:grid;grid-template-columns:minmax(260px,420px) 390px;gap:64px;justify-content:center;align-items:center;padding:40px}
+.side{color:#E8EDE7}.side .eb{font:500 13px "JetBrains Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:#3BAF6A;margin:0 0 14px}
+.side h1{font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1.04;margin:0 0 16px}.side p{color:#BCC8BA;font-size:17px;line-height:1.5;margin:0 0 22px}
+.rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}.rail button{font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid #2F7550;background:transparent;color:#BCC8BA;border-radius:999px;padding:7px 11px;cursor:pointer}
+.rail button.on{background:#0BAA5C;border-color:#0BAA5C;color:#0B3420}
+.nav{display:flex;gap:10px}.nav button{font:600 15px Inter;border:0;border-radius:14px;padding:12px 18px;cursor:pointer;background:#E8EDE7;color:#0D3B25}.nav button.pri{background:#12A85A;color:#06301B}
+.side .note{margin-top:44px !important;font-size:10.5px !important;line-height:1.6 !important;opacity:.8;font:500 12px "JetBrains Mono",monospace;color:#939E92;letter-spacing:.08em;text-transform:uppercase;margin-top:26px}
+.phone{width:390px;height:844px;border-radius:54px;background:#0b1a12;padding:10px;box-shadow:0 2px 4px rgba(0,0,0,.3),0 30px 60px -20px rgba(0,0,0,.6)}
+.scr{position:relative;width:370px;height:824px;border-radius:44px;overflow:hidden;background:#E6ECE6}
+body.rec{background:#E6ECE6}body.rec .stage{display:block;padding:0}body.rec .side{display:none}body.rec .phone{padding:0;border-radius:0;background:none;box-shadow:none;width:390px;height:844px}body.rec .scr{width:390px;height:844px;border-radius:0}
+.status{height:46px;display:flex;justify-content:space-between;align-items:center;padding:0 30px;font:600 15px Inter;color:#E8EDE7;position:relative;z-index:2}
+.top{position:absolute;left:0;right:0;top:0;height:300px;background:linear-gradient(180deg,#1D5539 0%,#2F7550 75%,#4F9068 100%);border-radius:0 0 50% 50%/0 0 46px 46px}
+.top::after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(60% 70% at 85% 10%,rgba(11,170,92,.35),rgba(11,170,92,0) 70%)}
+.hd{position:relative;z-index:2;padding:6px 22px 0;color:#E8EDE7}
+.app{display:flex;align-items:center;gap:10px;margin-bottom:22px}.app img{width:34px;height:34px;border-radius:10px}.app b{font-size:16px;font-weight:650}.app span{margin-left:auto;font:500 11px "JetBrains Mono",monospace;letter-spacing:.18em;text-transform:uppercase;color:#CFE6D8}
+.lbl{font:500 11px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#CFE6D8;margin:0 0 6px}
+.big{font:600 38px "JetBrains Mono",monospace;letter-spacing:-.02em;margin:0}.sub{font-size:13px;color:#CFE6D8;margin:6px 0 0}
+.body{position:relative;z-index:2;padding:18px 16px 0;display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:22px;padding:18px;border:1px solid #DCE3DB;box-shadow:0 1px 2px rgba(13,59,37,.08),0 12px 28px -14px rgba(13,59,37,.35)}
+.card h3{font-size:17px;font-weight:650;letter-spacing:-.02em;margin:0 0 4px}.card p{font-size:14px;color:#4A5A50;line-height:1.45;margin:0}
+.k{font:500 11px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#4A5A50;margin:0 0 10px}
+.chips{display:flex;gap:8px;margin:4px 0 14px}.chips b{flex:1;text-align:center;font:600 15px Inter;border:1px solid #DCE3DB;border-radius:999px;padding:10px 0;color:#0D3B25}.chips b.on{background:#0D3B25;color:#E8EDE7;border-color:#0D3B25}
+.btn{display:block;width:100%;height:54px;border:0;border-radius:16px;font:650 16px Inter;letter-spacing:-.01em;cursor:pointer;background:#12A85A;color:#06301B}
+.btn.dark{background:#0D3B25;color:#E8EDE7}.btn.sec{background:#CFE6D8;color:#0D3B25}.btn:disabled{opacity:.55;cursor:default}
+.row{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid #EDF1EC}.row:first-of-type{border-top:0}
+.tile{width:38px;height:38px;border-radius:12px;background:#D6E9DD;display:grid;place-items:center;font:600 13px "JetBrains Mono",monospace;color:#0B6B3A;flex:none}
+.row .t{flex:1;min-width:0}.row .t b{display:block;font-size:15px;font-weight:600}.row .t span{font-size:12.5px;color:#4A5A50}
+.row .v{font:600 15px "JetBrains Mono",monospace}
+.ok{color:#0B6B3A}.okc{background:#E3F1E8;border-color:#BFDCC9}
+.res{display:none}.res.show{display:block}
+.res h3{display:flex;align-items:center;gap:8px}.dot{width:22px;height:22px;border-radius:50%;background:#12A85A;display:grid;place-items:center;color:#06301B;font-size:13px;font-weight:800;flex:none}
+.tx{display:inline-block;margin-top:10px;font:500 12.5px "JetBrains Mono",monospace;color:#0B6B3A;text-decoration:underline}
+.wait{font:500 13px "JetBrains Mono",monospace;color:#4A5A50;display:none;padding:4px 2px}.wait.show{display:block}
+.refused{background:#FBEDEC;border-color:#F0C9C5}.refused .dot{background:#C8372D;color:#fff}.refused h3{color:#9E2A22}
+.pill{display:inline-block;font:600 11px "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;border-radius:999px;padding:5px 10px;background:#E3F1E8;color:#0B6B3A}.pill.red{background:#FBEDEC;color:#9E2A22}
+.checks{display:grid;gap:8px;margin:6px 0 14px}.checks div{display:flex;gap:10px;align-items:center;font-size:14.5px}.checks i{width:20px;height:20px;border-radius:50%;background:#E3F1E8;color:#0B6B3A;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:800}
+.checks i.x{background:#FBEDEC;color:#C8372D}
+.bar{height:8px;border-radius:99px;background:#EDF1EC;overflow:hidden;margin:6px 0 2px}.bar s{display:block;height:100%;background:#12A85A}
+.sig{font-size:11px;color:#939E92;text-align:center;font:500 10.5px "JetBrains Mono",monospace;letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+
+.status svg{display:block}.status .ic{display:flex;gap:6px;align-items:center}
+.hd .nav2{display:flex;align-items:center;gap:12px;margin-bottom:18px}.rb{width:46px;height:46px;border-radius:50%;background:rgba(6,40,24,.55);display:grid;place-items:center;flex:none}
+.rb img{width:26px;height:26px;border-radius:8px}.hd .eyb{font:600 12px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#E8EDE7}
+.hd .ttl{font:600 30px "JetBrains Mono",monospace;letter-spacing:-.02em;margin:0 0 14px}
+.hd .bird{position:absolute;right:-6px;top:40px;width:150px;opacity:.5;pointer-events:none}
+.big small{font-size:18px;margin-right:6px;font-weight:600}
+.body{padding-bottom:120px}
+.recent h4{font:600 12px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#4A5A50;margin:6px 4px 8px;display:flex;justify-content:space-between}.recent h4 a{font:600 13px Inter;letter-spacing:0;text-transform:none;color:#0B6B3A;text-decoration:none}
+.recent .card{padding:4px 16px}.recent .row .t b{font-size:14px}.recent .row .t span{font-size:12px}.recent .row .v{font-size:13px;color:#0B6B3A}
+.tabbar{position:absolute;left:14px;right:14px;bottom:14px;height:78px;border-radius:26px;background:#F4F7F3;box-shadow:0 -1px 0 rgba(13,59,37,.05),0 10px 30px -8px rgba(13,59,37,.35);display:flex;justify-content:space-between;align-items:center;padding:0 38px;z-index:5}
+.tabbar div{display:flex;flex-direction:column;align-items:center;gap:4px;font:500 13px Inter;color:#4A5A50}.tabbar div.on{color:#0D3B25;font-weight:650}
+.tabbar .qr{position:absolute;left:50%;top:-26px;transform:translateX(-50%);width:74px;height:74px;border-radius:50%;background:#12A85A;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(18,168,90,.18),0 12px 24px -6px rgba(18,168,90,.7)}
+.note2{font-size:13px;color:#4A5A50;text-align:center;margin:8px 0 0}
+</style></head>
+<body>
+<div class="stage">
+  <div class="side">
+    <p class="eb">Kolibri Orbit · guided story</p>
+    <h1 id="sTitle">Zelo + Amparo</h1>
+    <p id="sText"></p>
+    <div class="rail" id="rail"></div>
+    <div class="nav"><button id="prev">Back</button><button class="pri" id="next">Next</button></div>
+    <p class="note">Simulated Kolibri screens · fictitious people · every button is a real Stellar testnet transaction · <a href="./" style="color:#3BAF6A">full panel</a></p>
+  </div>
+  <div class="phone"><div class="scr" id="scr"></div></div>
+</div>
+<script src="story.js"></script>
+</body></html>
