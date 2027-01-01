@@ -6,7 +6,17 @@
 @font-face{font-family:"JetBrains Mono";src:url(fonts/JetBrainsMono.woff2) format("woff2");font-weight:100 900}
 *{box-sizing:border-box}html,body{margin:0}
 body{font-family:Inter,system-ui,sans-serif;background:#0D3B25;color:#0D3B25;-webkit-font-smoothing:antialiased}
-.stage{min-height:100vh;display:grid;grid-template-columns:minmax(260px,420px) 390px;gap:64px;justify-content:center;align-items:center;padding:40px}
+.stage{min-height:100vh;display:grid;grid-template-columns:minmax(260px,380px) 390px minmax(280px,380px);gap:44px;justify-content:center;align-items:center;padding:96px 32px 40px}
+.intro{position:absolute;left:0;right:0;top:0;padding:22px 32px 0;text-align:center;color:#BCC8BA;font-size:15px;line-height:1.5}.intro b{color:#E8EDE7}.intro .cols{display:flex;gap:28px;justify-content:center;margin-top:8px;font:500 11px "JetBrains Mono",monospace;letter-spacing:.16em;text-transform:uppercase;color:#3BAF6A}
+.chain{color:#E8EDE7;background:#0A2F1D;border:1px solid #1F5A3B;border-radius:22px;padding:22px}
+.chain .eb{font:500 12px "JetBrains Mono",monospace;letter-spacing:.2em;text-transform:uppercase;color:#3BAF6A;margin:0 0 12px}
+.chain h2{font:600 18px "JetBrains Mono",monospace;margin:0 0 4px;letter-spacing:-.01em}.chain .fn{font:500 13px "JetBrains Mono",monospace;color:#9FD9B6;margin:0 0 14px;word-break:break-all}
+.chain ul{list-style:none;padding:0;margin:0 0 16px;display:grid;gap:8px}.chain li{display:flex;gap:10px;font-size:14px;line-height:1.4;color:#D3DDD2}.chain li i{flex:none;width:18px;height:18px;border-radius:50%;background:#12A85A;color:#06301B;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:800;margin-top:1px}
+.chain .live{border-top:1px solid #1F5A3B;padding-top:14px;display:grid;gap:8px}.chain .kv{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:#BCC8BA}.chain .kv b{font:600 13.5px "JetBrains Mono",monospace;color:#E8EDE7}
+.chain .lasttx{margin-top:14px;border-top:1px solid #1F5A3B;padding-top:14px;font-size:13.5px;color:#BCC8BA}.chain .lasttx a{color:#3BAF6A;font:600 13px "JetBrains Mono",monospace}
+.chain .cid{font:500 11.5px "JetBrains Mono",monospace;color:#7FA58D}.chain .cid a{color:#7FA58D}
+@media (max-width:1180px){.stage{grid-template-columns:1fr;justify-items:center;padding-top:150px}.intro .cols{display:none}}
+body.rec .intro,body.rec .chain{display:none}
 .side{color:#E8EDE7}.side .eb{font:500 13px "JetBrains Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:#3BAF6A;margin:0 0 14px}
 .side h1{font-size:44px;font-weight:650;letter-spacing:-.03em;line-height:1.04;margin:0 0 16px}.side p{color:#BCC8BA;font-size:17px;line-height:1.5;margin:0 0 22px}
 .rail{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 22px}.rail button{font:500 12px "JetBrains Mono",monospace;letter-spacing:.06em;text-transform:uppercase;border:1px solid #2F7550;background:transparent;color:#BCC8BA;border-radius:999px;padding:7px 11px;cursor:pointer}
@@ -61,6 +71,7 @@ body.rec{background:#E6ECE6}body.rec .stage{display:block;padding:0}body.rec .si
 .note2{font-size:13px;color:#4A5A50;text-align:center;margin:8px 0 0}
 </style></head>
 <body>
+<div class="intro"><b>Kolibri Orbit</b> · donors give by Pix, the community votes on the split (<b>Zelo</b>), and a foundation funds a patient's care wallet that only pays for prescribed care (<b>Amparo</b>).<div class="cols"><span>← what happens</span><span>the Kolibri app (simulated)</span><span>what Stellar checks, live →</span></div></div>
 <div class="stage">
   <div class="side">
     <p class="eb">Kolibri Orbit · guided story</p>
@@ -68,9 +79,10 @@ body.rec{background:#E6ECE6}body.rec .stage{display:block;padding:0}body.rec .si
     <p id="sText"></p>
     <div class="rail" id="rail"></div>
     <div class="nav"><button id="prev">Back</button><button class="pri" id="next">Next</button></div>
-    <p class="note">Simulated Kolibri screens · fictitious people · every button is a real Stellar testnet transaction · <a href="panel.html" style="color:#3BAF6A">full panel</a></p>
+    <p class="note">Simulated Kolibri screens · fictitious people · every button is a real Stellar testnet transaction. Press the green button on the phone to run each step.</p>
   </div>
   <div class="phone"><div class="scr" id="scr"></div></div>
+  <div class="chain" id="chain"></div>
 </div>
 <script src="story.js"></script>
 </body></html>

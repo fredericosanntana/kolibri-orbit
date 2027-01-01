@@ -23,7 +23,9 @@ const tabbar = `<div class="tabbar"><div class="on">${ICON.home}Home</div><span 
 const recent = (S, kinds, title = "Recent activity") => { const f = S.feed.filter((x) => kinds.includes(x.kind)).slice(0, 2);
   return f.length ? `<div class="recent"><h4>${title}<a>See all</a></h4><div class="card">${f.map((x) => `<div class="row"><span class="tile">${x.kind === "care" ? "Rx" : x.kind === "pix" || x.kind === "gift" ? "R$" : "✓"}</span><div class="t"><b>${esc(x.text).slice(0, 48)}</b><span>${new Date(x.at).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })} · testnet</span></div></div>`).join("")}</div></div>` : ""; };
 const result = (id, h, p, cls = "okc") => `<div class="card res ${cls}" id="${id}"><h3><span class="dot">${cls.includes("refused") ? "✕" : "✓"}</span><span class="rh">${h}</span></h3><p class="rp">${p}</p><span class="rl"></span></div>`;
-function show(id, h, p, link) { const r = $("#" + id); if (h) r.querySelector(".rh").textContent = h; if (p) r.querySelector(".rp").textContent = p; r.querySelector(".rl").innerHTML = txLink(link); r.classList.add("show"); }
+function show(id, h, p, link) { const r = $("#" + id); if (h) r.querySelector(".rh").textContent = h; if (p) r.querySelector(".rp").textContent = p; r.querySelector(".rl").innerHTML = txLink(link); r.classList.add("show");
+  const L = document.getElementById("lasttx"); if (L) L.innerHTML = link ? `This step's transaction: <a href="${esc(link)}" target="_blank" rel="noopener">open on stellar.expert ↗</a>` : esc(r.querySelector(".rh").textContent);
+  state().then((S) => { const c = CH[cur]; const lv = document.querySelector("#chain .live"); if (c && lv) lv.innerHTML = c.live(S).map(([a, b]) => `<div class="kv"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join(""); }).catch(() => {}); }
 const wait = (on, t = "Sending to Stellar testnet…") => { const w = $("#wait"); w.textContent = t; w.classList.toggle("show", on); };
 window.STORY = { clicked: 0, done: 0 };
 const mark = (k) => { window.STORY[k] = performance.now(); };
@@ -127,6 +129,28 @@ const SCREENS = {
     </div></div>${tabbar}`,
   },
 };
+
+// Right column: what the contract does in each step, with live numbers read from the chain.
+const CH = {
+  donor: { c: "inbox → zelo", f: "anchor pays inbox · inbox.flush() → zelo.donate()", k: ["The Pix anchor (simulated) pays test dollars to the inbox contract", "The inbox can only pass money to the Zelo fund", "Zelo splits it at once by the current percentages", "The fund keeps nothing, and the donor gets Zelos to vote"], live: (S) => [["Gifts so far", S.zelo.gifts], ["Given in total", money(S.zelo.given)], ["Held by the fund", money(S.zelo.fundBalance)]] },
+  vote: { c: "zelo", f: "zelo.vote(weights) · zelo.close_round()", k: ["Zelos are a counter inside the contract, not a token", "Half of the split is equal, half follows the votes", "Anyone can close a round when it ends", "The new split is set by the contract, not by us"], live: (S) => [["Round", "#" + S.zelo.round.number], ...S.zelo.institutions.map((i) => [i.name, i.percent + "%"])] },
+  doctor: { c: "care_wallet", f: "care_wallet.add_prescription(hash, cap, expiry)", k: ["Only a verified prescriber can add a prescription", "Only a sha256 fingerprint goes on chain, never the content", "It carries a spending ceiling and an expiry", "The prescription itself stays in the patient's Cofre"], live: (S) => [["Approved payees", S.care.payees.length], ["Spent this month", money(S.care.spentThisMonth)]] },
+  patient: { c: "care_wallet", f: "care_wallet.grant_consent(agent, cap, expiry)", k: ["The patient allows one care agent", "Monthly cap and an expiry are stored on chain", "She can revoke it at any time", "Without consent the wallet refuses every payment"], live: (S) => [["Consent", S.care.consent.active ? "active" : "not active"], ["Care wallet", money(S.care.balance)]] },
+  foundation: { c: "token → care_wallet", f: "token.transfer(institution → care_wallet)", k: ["The foundation spends what it received from Zelo", "Money goes into the patient's own care wallet", "From here only the care agent can spend it", "And only inside the wallet's rules"], live: (S) => [["Foundation (Institution A)", money(S.care.institutionBalance)], ["Care wallet", money(S.care.balance)]] },
+  agent: { c: "care_wallet (custom account)", f: "x402 payment → care_wallet.__check_auth()", k: ["The pharmacy asks for payment over x402", "The care wallet is a Soroban custom account: it signs only if the rules pass", "Checks consent, prescription, approved payee and monthly caps", "The network fee is sponsored"], live: (S) => [["Care wallet", money(S.care.balance)], ["Spent this month", money(S.care.spentThisMonth)]] },
+  refused: { c: "care_wallet (custom account)", f: "__check_auth() → refused", k: ["The agent skips its own check on purpose", "The care wallet still runs __check_auth on chain", "The payee was never approved, so it refuses", "No money moves; a bug in the agent cannot spend"], live: (S) => [["Care wallet", money(S.care.balance)]] },
+  exception: { c: "care_wallet", f: "__check_auth() with 2 of 3 approver signatures", k: ["Outside the rules, 2 of 3 approvers must sign", "The payment is published as an exception event", "Anyone can audit every exception", "No health data on chain, only amounts and roles"], live: (S) => [["Care wallet", money(S.care.balance)]] },
+  proof: { c: "all contracts", f: "events read straight from Stellar testnet", k: ["Every step you ran is a real testnet transaction", "This page reads contract views and events, no database", "People are fictitious; Kolibri screens are simulated", "Testnet only; no patient data on chain"], live: (S) => [["Gifts", S.zelo.gifts], ["Given", money(S.zelo.given)], ["Supporters", S.zelo.supporters]] },
+};
+const CNAME = { zelo: "Zelo fund", inbox: "Pix inbox", careWallet: "Care wallet", token: "Test dollar" };
+function chain(S, k) {
+  const c = CH[k]; if (!c) return;
+  $("#chain").innerHTML = `<p class="eb">On Stellar testnet</p><h2>${esc(c.c)}</h2><p class="fn">${esc(c.f)}</p>
+    <ul>${c.k.map((x) => `<li><i>✓</i><span>${esc(x)}</span></li>`).join("")}</ul>
+    <div class="live">${c.live(S).map(([a, b]) => `<div class="kv"><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div>
+    <div class="lasttx" id="lasttx">Run this step on the phone to get its transaction link here.</div>
+    <p class="cid" style="margin:14px 0 0">${Object.entries(S.contracts || {}).map(([n, v]) => `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(CNAME[n] || n)} ${esc(String(v.id).slice(0, 4))}…${esc(String(v.id).slice(-4))}</a>`).join(" · ")}</p>`;
+}
 const ORDER = ["donor", "vote", "doctor", "patient", "foundation", "agent", "refused", "exception", "proof"];
 
 // Passkey (real WebAuthn in this browser; the Kolibri side is simulated by the demo server).
@@ -147,7 +171,7 @@ async function render() {
   $("#rail").querySelectorAll("button").forEach((b) => b.onclick = () => { cur = b.dataset.k; history.replaceState(null, "", "?s=" + cur + (q.has("rec") ? "&rec=1" : "")); render(); });
   if (sc.before && !q.has("nobefore")) await sc.before();
   const S = await state();
-  $("#scr").innerHTML = sc.html(S);
+  $("#scr").innerHTML = sc.html(S); chain(S, cur);
   const a = $("#act");
   if (a) a.onclick = async () => {
     if (a.dataset.busy) return; a.dataset.busy = 1; a.disabled = true; mark("clicked"); wait(true);
